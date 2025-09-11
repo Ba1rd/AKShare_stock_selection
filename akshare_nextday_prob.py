@@ -21,7 +21,7 @@ import warnings
 warnings.filterwarnings("ignore")
 
 
-def fetch_daily(symbol: str, start_date: str = "20190101", end_date: str = None, adjust: str = "qfq"):
+def fetch_daily(symbol: str, start_date: str = "20190101", end_date = None, adjust: str = "qfq"):
     """
     拉取单只 A 股日线（复权）
     symbol 示例: 'sh600000' 或 'sz000001'
@@ -30,7 +30,7 @@ def fetch_daily(symbol: str, start_date: str = "20190101", end_date: str = None,
     """
     if end_date is None:
         end_date = datetime.datetime.now().strftime("%Y%m%d")
-    df = ak.stock_zh_a_daily(symbol=symbol, start_date=start_date, end_date=end_date, adjust=adjust)
+    df = ak.stock_zh_a_daily(symbol=symbol, start_date=start_date, end_date=end_date, adjust="qfq")
     # akshare 返回的列通常包含 date, open, high, low, close, volume, ...
     df = df.rename(columns={df.columns[0]: "date"}).copy()
     df['date'] = pd.to_datetime(df['date'])
@@ -131,9 +131,9 @@ def predict_next_day_prob(df, model, scaler, feature_cols):
 
 if __name__ == "__main__":
     # ========== 配置 ==========
-    symbol = "sh600000"   # 示例：浦发银行 sh600000，改成你要的代码（sh/sz前缀）
-    start_date = "20190101"
-    end_date = None
+    symbol = input("请输入股票代码（示例：浦发银行 sh600000）：")   # 示例：浦发银行 sh600000，改成你要的代码（sh/sz前缀）
+    start_date = "20170101"
+    end_date = input("请输入数据截止日期（格式YYYYMMDD，默认今天）：") or None
 
     # ========== 拉取数据 ==========
     print("fetching data for", symbol)
