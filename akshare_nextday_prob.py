@@ -23,7 +23,7 @@ import os
 warnings.filterwarnings("ignore")
 
 # 版本号
-VERSION = "v2.0-ecotoday"
+VERSION = "v1.1.1"
 
 
 def fetch_daily(symbol: str, start_date: str = "20180101", end_date=None, adjust: str = "qfq"):
