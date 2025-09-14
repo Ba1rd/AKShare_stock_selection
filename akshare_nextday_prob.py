@@ -22,9 +22,8 @@ import os
 
 warnings.filterwarnings("ignore")
 
-# 版本号
-VERSION = "v1.2.0"
-start_date = "20250101"
+VERSION = "v1.3.2 - 2024-09-14"
+start_date = "20180101"
 
 
 def fetch_daily(symbol: str, start_date=start_date, end_date=None, adjust: str = "qfq"):
@@ -36,11 +35,6 @@ def fetch_daily(symbol: str, start_date=start_date, end_date=None, adjust: str =
     """
     if end_date is None:
         end_date = datetime.datetime.now().strftime("%Y%m%d")
-
-    print("===== fetch_daily =====")
-    print("start_date", start_date)
-    print("end_date", end_date)
-    print("===== end =====")
 
     df = ak.stock_zh_a_hist(
         symbol=symbol,
@@ -60,7 +54,8 @@ def fetch_daily(symbol: str, start_date=start_date, end_date=None, adjust: str =
     })
     df['date'] = pd.to_datetime(df['date'])
     df = df.sort_values('date').reset_index(drop=True)
-    print("数据日期范围:", df['date'].min().date(), "至", df['date'].max().date())
+    print("df_raw 日期范围:", df['date'].min().date(), "至", df['date'].max().date())
+    #print(df)
     return df
 
 
@@ -104,6 +99,7 @@ def add_features(df: pd.DataFrame, ma_windows=[5, 10, 20], ret_lags=[1, 2, 3]):
 
     # drop rows with NaN in features/targets
     df = df.dropna().reset_index(drop=True)
+    print("df 时间范围:", df['date'].min().date(), "至", df['date'].max().date())
     return df
 
 
@@ -185,7 +181,6 @@ if __name__ == "__main__":
     end_date = input("请输入数据截止日期（格式YYYYMMDD，默认今天）：") or None
 
     # ========== 拉取数据 ==========
-    print("fetching data for", symbol)
     df_raw = fetch_daily(symbol, start_date=start_date, end_date=end_date, adjust="qfq")
     print("raw rows:", len(df_raw))
 
@@ -204,8 +199,9 @@ if __name__ == "__main__":
 
     # ========== 预测最近一天的涨概率 ==========
     prob = predict_next_day_prob(df, model, scaler, feature_cols)
-    last_date = df['date'].iloc[-1].date()
-    print(f"基于截止到 {last_date} 的数据，{symbol} 明日上涨概率预测: {prob:.4f}")
+    start_date = df['date'].iloc[0].date()
+    last_date = df_raw['date'].iloc[-1].date()
+    print(f"\n\n\n基于截止到 {last_date} 的数据，{symbol} 明日上涨概率预测: {prob:.4f}")
 
     # ========== 写日志 ==========
     log_query(symbol, prob, start_date, last_date, len(df_raw), len(df))
