@@ -1,1 +1,24 @@
 [2025-09-11 19:18:21.785949] sh600000, rows_raw=2113, rows_proc=2092, last_date=2025-09-10, prob=0.9021, version=v1.1.0
+[2025-09-12 20:35:14.978978] sh603799, rows_raw=2102, rows_proc=2081, last_date=2025-09-11, prob=0.8812, version=v1.1.1
+[2025-09-13 19:27:20.784410] sh603799, rows_raw=2102, rows_proc=2081, start_date=20170101, last_date=2025-09-11, prob=0.8812, version=v1.1.2
+[2025-09-13 19:29:40.458009] sh603799, rows_raw=2102, rows_proc=2081, start_date=20170101, last_date=2025-09-11, prob=0.8812, version=v1.1.2
+[2025-09-14 14:56:27.261218] sh603799, rows_raw=2102, rows_proc=2081, start_date=20170101, last_date=2025-09-11, prob=0.8812, version=v1.1.2
+[2025-09-14 15:12:47.137453] 603799, rows_raw=2102, rows_proc=2081, start_date=20170101, last_date=2025-09-11, prob=0.8812, version=v1.1.2
+[2025-09-14 16:00:24.629554] 002407, rows_raw=2085, rows_proc=2064, start_date=20170101, last_date=2025-08-11, prob=0.0436, version=v1.1.2
+[2025-09-14 16:01:07.138881] 002407, rows_raw=2086, rows_proc=2065, start_date=20170101, last_date=2025-08-12, prob=0.8146, version=v1.1.2
+[2025-09-14 16:02:44.933107] 002407, rows_raw=1870, rows_proc=1849, start_date=20180101, last_date=2025-09-11, prob=0.0390, version=v1.1.2
+[2025-09-14 16:03:29.843178] 002407, rows_raw=1847, rows_proc=1826, start_date=20180101, last_date=2025-08-11, prob=0.0282, version=v1.1.2
+[2025-09-14 16:04:21.935660] 002407, rows_raw=1847, rows_proc=1826, 
+start_date=20180101, last_date=2025-08-11, prob=0.0282, version=v1.1.2
+[2025-09-14 16:05:24.703431] 002407, rows_raw=1847, rows_proc=1826, 
+          start_date=20180101, last_date=2025-08-11, prob=0.0282, version=v1.1.2
+[2025-09-14 16:06:00.407624] 002407, rows_raw=1847, rows_proc=1826, 
+            start_date=20180101, last_date=2025-08-11, prob=0.0282, version=v1.1.2
+[2025-09-14 16:07:39] 002407, rows_raw=1847, rows_proc=1826, 
+            start_date=20180101, last_date=2025-08-11, prob=0.0282, version=v1.1.2
+[2025-09-14 16:08:49] 002407, rows_raw=1870, rows_proc=1849, 
+            start_date=20180101, last_date=2025-09-11, prob=0.0390, version=v1.1.2
+[2025-09-14 16:10:16] 002407, rows_raw=1870, rows_proc=1849, 
+            start_date=20180101, last_date=2025-09-11, prob=0.0390, version=v1.1.2
+[2025-09-14 16:17:04] 002407, rows_raw=171, rows_proc=150, 
+            start_date=20250101, last_date=2025-09-11, prob=0.0263, version=v1.1.2

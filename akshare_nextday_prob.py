@@ -23,10 +23,11 @@ import os
 warnings.filterwarnings("ignore")
 
 # 版本号
-VERSION = "v1.1.1"
+VERSION = "v1.2.0"
+start_date = "20250101"
 
 
-def fetch_daily(symbol: str, start_date: str = "20180101", end_date=None, adjust: str = "qfq"):
+def fetch_daily(symbol: str, start_date=start_date, end_date=None, adjust: str = "qfq"):
     """
     拉取单只 A 股日线（复权）
     symbol 示例: 'sh600000' 或 'sz000001'
@@ -36,11 +37,13 @@ def fetch_daily(symbol: str, start_date: str = "20180101", end_date=None, adjust
     if end_date is None:
         end_date = datetime.datetime.now().strftime("%Y%m%d")
 
-    # 东方财富接口不需要 sh/sz 前缀
-    symbol_clean = symbol.replace("sh", "").replace("sz", "")
+    print("===== fetch_daily =====")
+    print("start_date", start_date)
+    print("end_date", end_date)
+    print("===== end =====")
 
     df = ak.stock_zh_a_hist(
-        symbol=symbol_clean,
+        symbol=symbol,
         period="daily",
         start_date=start_date,
         end_date=end_date,
@@ -57,6 +60,7 @@ def fetch_daily(symbol: str, start_date: str = "20180101", end_date=None, adjust
     })
     df['date'] = pd.to_datetime(df['date'])
     df = df.sort_values('date').reset_index(drop=True)
+    print("数据日期范围:", df['date'].min().date(), "至", df['date'].max().date())
     return df
 
 
@@ -163,22 +167,21 @@ def predict_next_day_prob(df, model, scaler, feature_cols):
     return prob
 
 
-def log_query(symbol: str, prob: float, last_date, raw_rows: int, processed_rows: int):
+def log_query(symbol: str, prob: float, start_date, last_date, raw_rows: int, processed_rows: int):
     """
     记录查询日志
     """
     log_file = os.path.join(os.path.dirname(__file__), "query_log.txt")
     with open(log_file, "a", encoding="utf-8") as f:
-        f.write(f"[{datetime.datetime.now()}] {symbol}, rows_raw={raw_rows}, rows_proc={processed_rows}, "
-                f"last_date={last_date}, prob={prob:.4f}, version={VERSION}\n")
+        f.write(f"[{datetime.datetime.now().replace(microsecond=0)}] {symbol}, rows_raw={raw_rows}, rows_proc={processed_rows}, \n"
+                f"            start_date={start_date}, last_date={last_date}, prob={prob:.4f}, version={VERSION}\n")
 
 
 if __name__ == "__main__":
-    print(f"=== 股票上涨概率预测器 {VERSION} ===")
+    print(f"===  {VERSION} ===")
 
     # ========== 配置 ==========
-    symbol = input("请输入股票代码（示例：sh600000 或 sz000001）：").strip()
-    start_date = "20170101"
+    symbol = input("请输入股票代码（示例：600000 或 000001）：").strip()
     end_date = input("请输入数据截止日期（格式YYYYMMDD，默认今天）：") or None
 
     # ========== 拉取数据 ==========
@@ -192,12 +195,12 @@ if __name__ == "__main__":
 
     # ========== 划分 X, y ==========
     X, y, feature_cols = prepare_X_y(df)
-    print("features:", feature_cols)
+    # print("features:", feature_cols)
 
     # ========== 训练模型（时间序列 CV）==========
     model, scaler, scores = train_time_series_model(X, y, dates=df['date'].values, n_splits=3)
-    print("CV AUCs:", scores['fold_aucs'])
-    print("CV Accs:", scores['fold_accs'])
+    # print("CV AUCs:", scores['fold_aucs'])
+    # print("CV Accs:", scores['fold_accs'])
 
     # ========== 预测最近一天的涨概率 ==========
     prob = predict_next_day_prob(df, model, scaler, feature_cols)
@@ -205,5 +208,5 @@ if __name__ == "__main__":
     print(f"基于截止到 {last_date} 的数据，{symbol} 明日上涨概率预测: {prob:.4f}")
 
     # ========== 写日志 ==========
-    log_query(symbol, prob, last_date, len(df_raw), len(df))
-    print("查询已记录到 query_log.txt")
+    log_query(symbol, prob, start_date, last_date, len(df_raw), len(df))
+

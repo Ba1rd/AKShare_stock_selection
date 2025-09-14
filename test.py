@@ -1,4 +1,4 @@
-import akshare as ak
+import datetime
 
-stock_comment_em_df = ak.stock_comment_em()
-print(stock_comment_em_df[5134])
+
+print(datetime.datetime.now().strftime("%Y%m%d"))
