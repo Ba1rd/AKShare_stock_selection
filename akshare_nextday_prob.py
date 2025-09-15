@@ -55,7 +55,7 @@ def fetch_daily(symbol: str, start_date=start_date, end_date=None, adjust: str =
     df['date'] = pd.to_datetime(df['date'])
     df = df.sort_values('date').reset_index(drop=True)
     print("df_raw 日期范围:", df['date'].min().date(), "至", df['date'].max().date())
-    #print(df)
+    print(df)
     return df
 
 
@@ -100,6 +100,7 @@ def add_features(df: pd.DataFrame, ma_windows=[5, 10, 20], ret_lags=[1, 2, 3]):
     # drop rows with NaN in features/targets
     df = df.dropna().reset_index(drop=True)
     print("df 时间范围:", df['date'].min().date(), "至", df['date'].max().date())
+    print(df)
     return df
 
 
