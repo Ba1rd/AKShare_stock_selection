@@ -1,0 +1,10 @@
+[2025-09-15 08:09:01] 603799, rows_raw=1858, rows_proc=1837, 
+            start_date=2018-01-30, last_date=2025-09-12, prob=0.8430, version=v1.3.2 - 2024-09-14
+[2025-09-15 08:13:19] 600521, rows_raw=1870, rows_proc=1849, 
+            start_date=2018-01-30, last_date=2025-09-12, prob=0.9127, version=v1.3.2 - 2024-09-14
+[2025-09-15 08:13:45] 300759, rows_raw=1609, rows_proc=1588, 
+            start_date=2019-03-04, last_date=2025-09-12, prob=0.9436, version=v1.3.2 - 2024-09-14
+[2025-09-15 08:14:00] 002262, rows_raw=1870, rows_proc=1849, 
+            start_date=2018-01-30, last_date=2025-09-12, prob=0.9192, version=v1.3.2 - 2024-09-14
+[2025-09-15 08:14:26] 000851, rows_raw=1868, rows_proc=1847, 
+            start_date=2018-01-30, last_date=2025-09-12, prob=0.0580, version=v1.3.2 - 2024-09-14

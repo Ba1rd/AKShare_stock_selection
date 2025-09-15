@@ -29,7 +29,7 @@ start_date = "20180101"
 def fetch_daily(symbol: str, start_date=start_date, end_date=None, adjust: str = "qfq"):
     """
     拉取单只 A 股日线（复权）
-    symbol 示例: 'sh600000' 或 'sz000001'
+    symbol 示例: '600000' 或 '000001'
     start_date/end_date: 格式 'YYYYMMDD' 或 None
     adjust: 'qfq' 或 'hfq' 或 ''(不复权)
     """
