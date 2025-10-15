@@ -4,7 +4,8 @@ from predictor import Predictor
 import akshare as ak
 import pandas as pd
 
-__framework_version__ = "v2.1.0 - 2025-09-17"
+__framework_version__ = "v2.1.1 - 2025-10-15"
+
 start_date = "20180101"
 
 def fetch_daily(symbol: str, start_date="20180101", end_date=None, adjust: str = "qfq"):
@@ -36,7 +37,7 @@ def log_query(symbol: str, prob: float, start_date, last_date):
     """ 记录查询日志 """
     log_file = os.path.join(os.path.dirname(__file__), "query_log.txt")
     with open(log_file, "a", encoding="utf-8") as f:
-        f.write(f"[{datetime.datetime.now().replace(microsecond=0)}] __framework_version__={__framework_version__}, predictor.__kernel_version__={predictor.getVersion()} \n"
+        f.write(f"[{datetime.datetime.now().replace(microsecond=0)}] framework_version={__framework_version__}, kernel_version={predictor.getVersion()} \n"
                 f" {symbol} start_date={start_date}, last_date={last_date}, prob={prob:.4f}\n")
 
 if __name__ == "__main__":
