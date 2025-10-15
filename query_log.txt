@@ -59,3 +59,7 @@
             start_date=2018-01-30, last_date=2025-09-16, prob=0.0576, version=v1.3.3 - 2025-09-17
 [2025-09-17 09:12:13] __framework_version__=v2.1.0, predictor.__kernel_version__=v1.0 - 2025-09-17 
  603799 start_date=20180101, last_date=2025-09-16, prob=0.0101
+[2025-10-15 16:23:49] __framework_version__=v2.1.0 - 2025-09-17, predictor.__kernel_version__=v1.0 - 2025-09-17 
+ 603799 start_date=20180101, last_date=2025-10-15, prob=0.9831
+[2025-10-15 16:24:07] __framework_version__=v2.1.0 - 2025-09-17, predictor.__kernel_version__=v1.0 - 2025-09-17 
+ 603799 start_date=20180101, last_date=2025-10-14, prob=0.0293

@@ -50,11 +50,15 @@ if __name__ == "__main__":
     # 2. 初始化 predictor
     predictor = Predictor()
 
-    # 3. 用历史数据训练
-    predictor.fit(df_raw)
+    # 3. 特征工程
+    df_featured = predictor.add_features(df_raw)
+    print(f"处理后数据行数: {len(df_featured)}")
 
-    # 4. 预测明日上涨概率
-    prob = predictor.predict_next_day(df_raw)
+    # 4. 用历史数据训练
+    predictor.fit(df_featured)
+
+    # 5. 预测明日上涨概率
+    prob = predictor.predict(df_featured)
     last_date = df_raw['date'].iloc[-1].date()
     print(f"\n基于截止到 {last_date} 的数据，{symbol} 明日上涨概率预测: {prob:.4f}")
 

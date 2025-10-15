@@ -44,6 +44,19 @@ class Predictor:
         df['volatility_5'] = df['ret_1d'].rolling(5).std()
         df['volatility_20'] = df['ret_1d'].rolling(20).std()
 
+        # MACD
+        exp12 = df['close'].ewm(span=12, adjust=False).mean()
+        exp26 = df['close'].ewm(span=26, adjust=False).mean()
+        df['macd'] = exp12 - exp26
+        df['macd_signal'] = df['macd'].ewm(span=9, adjust=False).mean()
+
+        # RSI
+        delta = df['close'].diff()
+        gain = delta.clip(lower=0).ewm(com=13, adjust=False).mean()
+        loss = (-delta.clip(upper=0)).ewm(com=13, adjust=False).mean()
+        rs = gain / loss
+        df['rsi'] = 100 - (100 / (1 + rs))
+
         # 标签：明日是否上涨
         df['close_next'] = df['close'].shift(-1)
         df['target_up_next'] = (df['close_next'] > df['close']).astype(int)
@@ -61,18 +74,15 @@ class Predictor:
         y = df['target_up_next'].values
         return X, y
 
-    def fit(self, df: pd.DataFrame):
-        """训练模型"""
-        df = self.add_features(df)
-        X, y = self.prepare_X_y(df)
+    def fit(self, df_featured: pd.DataFrame):
+        """用已处理好的数据训练模型"""
+        X, y = self.prepare_X_y(df_featured)
         X_s = self.scaler.fit_transform(X)
         self.model.fit(X_s, y)
 
-    def predict_next_day(self, df: pd.DataFrame) -> float:
-        """预测明日上涨概率"""
-        df = self.add_features(df)
-        print(f"处理后数据行数: {len(df)}")
-        X, y = self.prepare_X_y(df)
+    def predict(self, df_featured: pd.DataFrame) -> float:
+        """用已处理好的数据预测明日上涨概率"""
+        X, _ = self.prepare_X_y(df_featured)
         X_last = X[[-1]]
         X_last_s = self.scaler.transform(X_last)
         prob = self.model.predict_proba(X_last_s)[:, 1][0]
