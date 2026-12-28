@@ -115,11 +115,11 @@ function showDetail() {
   $('star').innerHTML = icon('star')
   $('star').className = 'star' + (stars.has(r.symbol) ? ' on' : '')
   $('star').setAttribute('aria-label', stars.has(r.symbol) ? '移出自选' : '加入自选')
-  $('asOf').textContent = [r.date, r.source, r.basis, r.stale ? '可能停牌或延迟' : ''].filter(Boolean).join(' · ')
+  $('asOf').textContent = [r.date, r.source, r.basis, r.stale ? '可能停牌或延迟' : r.cached ? '缓存 ' + r.fetched_at.slice(11, 16) : ''].filter(Boolean).join(' · ')
   $('price').innerHTML = `<strong>${r.close.toFixed(2)}</strong> <span class="${tone(r.change)}">${change(r.change)}</span>`
   for (const tab of ['quotes', 'history']) $(tab).classList.toggle('current', pane === tab)
   $('quotePane').hidden = pane !== 'quotes'
-  $('evalPane').hidden = pane !== 'history'
+  $('evalWindow').hidden = $('evalPane').hidden = pane !== 'history'
   if (pane === 'history') return verify(r)
   const bars = r.bars
   for (const n of [5, 20]) $('ma' + n).textContent = 'MA' + n + '  ' + (bars.slice(-n).reduce((s, b) => s + b.close, 0) / n).toFixed(2)
@@ -133,11 +133,14 @@ function showDetail() {
 
 async function verify(r) {
   const box = $('evalPane')
+  const periods = Number($('evalDays').value)
+  const current = () => r === selected && pane === 'history' && periods === Number($('evalDays').value)
   box.innerHTML = '<div class="empty"><div class="spinner"></div>正在逐日重新训练模型…</div>'
   try {
-    r.evaluation ||= post('evaluate', {id: r.id})
-    const data = await r.evaluation
-    if (r !== selected || pane !== 'history') return
+    r.evaluation ||= {}
+    r.evaluation[periods] ||= post('evaluate', {id: r.id, periods})
+    const data = await r.evaluation[periods]
+    if (!current()) return
     if (!data.count) {
       box.textContent = '样本不足，暂无可验证的交易日'
       return
@@ -146,14 +149,94 @@ async function verify(r) {
       const up = rec.score > .5, hit = up === Boolean(rec.actual)
       return `<tr><td>${rec.date}</td><td>${score(rec.score)}</td><td>${rec.actual ? '上涨' : '未涨'}</td><td>${hit ? '命中' : '未命中'}</td></tr>`
     })
-    box.innerHTML = `<div class="metrics">${metric('方向准确率', percent(data.accuracy))}${metric('多数类基准', percent(data.baseline))}${metric('Brier 分数', data.brier.toFixed(3))}</div>
-      <p>近 ${data.count} 个已知结果，每日用此前样本重新训练。按未舍入评分判定，高于 50 为上涨。</p>
+    box.innerHTML = `<div class="metrics">${metric('方向准确率', percent(data.accuracy))}${metric('多数类基准', percent(data.baseline))}${metric('Brier 分数', data.brier.toFixed(4))}</div>
+      <p>逐日重训 ${data.count} 次，原始评分高于 50 判涨。Brier 越低越好，历史频率基准为 ${data.brier_prior.toFixed(4)}。</p>
       <div class="records"><table><thead><tr><th>预测发出日</th><th>上涨评分</th><th>次日实际</th><th>结果</th></tr></thead><tbody>${records.join('')}</tbody></table></div>`
   } catch (e) {
-    r.evaluation = null
-    if (r === selected) box.textContent = e.message
+    delete r.evaluation[periods]
+    if (current()) box.textContent = e.message
   }
 }
+
+$('evalDays').onchange = () => verify(selected)
+
+const points = value => (value > 0 ? '+' : '') + (100 * value).toFixed(2)
+let rankRequest = 0
+
+function rankingTable(data) {
+  const group = `前 ${data.top_k} 名`
+  const records = data.daily.slice().reverse().map(day => {
+    const diff = day.top_rate - day.pool_rate
+    return `<tr><td><button class="rankDay" data-date="${day.date}" aria-expanded="false" title="查看入选股票">
+        ${icon('down')}<time>${day.date}<span> → ${day.next_date}</span></time></button></td>
+      <td><b style="--rate:${percent(day.top_rate)}">${percent(day.top_rate)}</b></td>
+      <td><b style="--rate:${percent(day.pool_rate)}">${percent(day.pool_rate)}</b></td>
+      <td class="${tone(diff)}">${points(diff)}</td></tr>`
+  })
+  return `<div class="metrics">
+      ${metric(group + '上涨率', percent(data.top_rate))}
+      ${metric('全池上涨率', percent(data.pool_rate))}
+      ${metric('差值（百分点）', points(data.lift))}
+    </div>
+    <p class="rankPeriod">预测日 ${data.start} 至 ${data.end} <span>· ${data.dates} 个可比交易日</span></p>
+    <div class="records"><table><thead><tr><th>预测日 → 结果日</th><th>${group}</th><th>全池</th><th>差值</th></tr></thead>
+    <tbody>${records.join('')}</tbody></table></div>`
+}
+
+function togglePicks(button, picks) {
+  const row = button.closest('tr')
+  if (button.getAttribute('aria-expanded') === 'true') {
+    row.nextElementSibling.remove()
+    button.setAttribute('aria-expanded', 'false')
+    return
+  }
+  const details = picks.map(pick => {
+    const weight = pick.weight < 1 ? `（同分占 ${percent(pick.weight)} 名额）` : ''
+    return `<div><strong>${label(pick.symbol)} ${pick.symbol}</strong>
+      <span>${score(pick.score)} 分${weight}</span>
+      <em class="${pick.actual ? 'up' : ''}">${pick.actual ? '上涨' : '未涨'}</em></div>`
+  })
+  row.insertAdjacentHTML('afterend', `<tr class="rankPicks"><td colspan="4">${details.join('')}</td></tr>`)
+  button.setAttribute('aria-expanded', 'true')
+}
+
+async function verifyRanking() {
+  const request = ++rankRequest
+  const box = $('rankResult')
+  const top_k = Number($('topK').value), periods = Number($('rankDays').value)
+  box.innerHTML = `<div class="empty"><div class="spinner"></div>正在逐日验证 ${rows.length} 只股票，首次计算需要一点时间…</div>`
+  try {
+    const data = await post('ranking', {ids: rows.map(r => r.id), top_k, periods})
+    if (request !== rankRequest) return
+    if (!data.dates) box.textContent = '缺少全池可比的交易日，请延长验证窗口或调整股票池'
+    else {
+      box.innerHTML = rankingTable(data)
+      box.querySelector('tbody').onclick = event => {
+        const button = event.target.closest('.rankDay')
+        if (button) togglePicks(button, data.daily.find(day => day.date === button.dataset.date).picks)
+      }
+    }
+  } catch (e) {
+    if (request === rankRequest) box.textContent = e.message
+  }
+}
+
+$('rankOpen').onclick = () => {
+  const incomplete = issues.length || rows.some(r => r.stale)
+  $('rankScope').textContent = `${mode === 'demo' ? '模拟数据' : '真实行情'} · 截至 ${cutoff} · ${rows.length} 只`
+  $('rankControls').hidden = !!incomplete || rows.length < 2
+  if ($('rankControls').hidden) {
+    $('rankResult').textContent = incomplete ? '行情不完整，请刷新筛选或调整股票池后重试' : '排名验证至少需要 2 只股票'
+  } else {
+    const options = rows.slice(1).map((_, i) => new Option(`前 ${i + 1} 名`, i + 1))
+    $('topK').replaceChildren(...options)
+    $('topK').value = Math.min(3, rows.length - 1)
+    verifyRanking()
+  }
+  $('rankDialog').showModal()
+}
+$('rankDialog').onclose = () => { rankRequest++ }
+$('topK').onchange = $('rankDays').onchange = verifyRanking
 
 function reportIssues() {
   const warnings = issues.map(e => [e.symbol, e.message].filter(Boolean).join(' '))
@@ -176,7 +259,7 @@ function reportIssues() {
   $('issues').replaceChildren(details)
 }
 
-async function scan() {
+async function scan(refresh = false) {
   if (loading || !$('end').reportValidity()) return
   loading = true
   pane = 'quotes'
@@ -188,14 +271,14 @@ async function scan() {
   issues = []
   rows = []
   $('issues').hidden = true
-  const controls = ['mode', 'edit', 'run', 'end', 'all', 'favorites']
+  const controls = ['mode', 'edit', 'run', 'end', 'all', 'favorites', 'rankOpen']
   controls.forEach(id => { $(id).disabled = true })
   $('runText').textContent = '筛选中…'
   $('status').textContent = '正在计算 ' + list.length + ' 只股票'
   renderRows()
   try {
     if (list.length) {
-      const result = await post('screen', {symbols: list, end: cutoff, mode})
+      const result = await post('screen', {symbols: list, end: cutoff, mode, refresh})
       rows = result.rows
       issues = result.errors
     }
@@ -204,8 +287,10 @@ async function scan() {
   } finally {
     loading = false
     controls.forEach(id => { $(id).disabled = false })
-    $('runText').textContent = '开始筛选'
+    $('runText').textContent = '刷新筛选'
     $('status').textContent = `${mode === 'demo' ? '模拟数据' : '真实行情'} · 截至 ${cutoff} · 成功 ${rows.length}/${list.length} 只`
+    const cached = rows.filter(row => row.cached).length
+    if (cached) $('status').textContent += ` · 复用 ${cached} 只`
     reportIssues()
     renderRows()
   }
@@ -239,13 +324,13 @@ function switchList(value) {
 
 $('all').onclick = () => switchList(false)
 $('favorites').onclick = () => switchList(true)
-$('run').onclick = scan
+$('run').onclick = () => scan(true)
 $('mode').onchange = () => {
   if (!$('end').checkValidity()) $('end').value = cutoff
   scan()
 }
 $('end').onchange = () => {
-  if ($('end').value !== cutoff) $('status').textContent = '结果仍截至 ' + cutoff + '，点击开始筛选以更新'
+  if ($('end').value !== cutoff) $('status').textContent = '结果仍截至 ' + cutoff + '，点击刷新筛选以更新'
 }
 $('min').onchange = renderRows
 $('star').onclick = () => star(selected.symbol)

@@ -100,3 +100,42 @@ def test_empty_batch_distinguishes_missing_data_from_zero_accuracy(tmp_path, cap
     text = capsys.readouterr().out
     assert "总样本数 0" in text and "无可评估样本" in text
     assert "%" not in text
+
+
+def test_outcome_dates_use_next_observation_not_calendar_arithmetic(prices):
+    prices.date = pd.bdate_range("2026-01-01", periods=len(prices))
+    prices.loc[43, "date"] += pd.Timedelta(days=8)
+    data = Predictor().add_features(prices)
+    result = evaluator.walk_forward(data)
+    assert result["records"][-1]["next_date"] == prices.date.iloc[-1].date().isoformat()
+    assert result["records"][-1]["date"] == prices.date.iloc[-2].date().isoformat()
+    assert result["brier_prior"] == pytest.approx((.5**2 + (11 / 21)**2 + .5**2) / 3)
+
+
+def test_caller_edits_cannot_change_cached_scores(prices):
+    featured = Predictor().add_features(prices)
+    calc = evaluator.SnapshotEvaluation()
+    expected = evaluator.walk_forward(featured, 3)
+    for _ in range(2):
+        result = calc.run(featured, 3)
+        assert result == expected
+        result["records"][0]["score"] = 42
+    assert calc.run(featured, 3) == expected
+
+
+def test_horizon_extension_reuses_exactly_the_overlap(prices, monkeypatch):
+    featured = Predictor().add_features(prices)
+    calc = evaluator.SnapshotEvaluation()
+    trained = []
+    fit = Predictor.fit
+
+    def count(self, frame):
+        trained.append(len(frame))
+        fit(self, frame)
+
+    monkeypatch.setattr(Predictor, "fit", count)
+    last = calc.run(featured, 1)
+    longer = calc.run(featured, 3)
+    assert last["records"] == longer["records"][-1:]
+    assert calc.run(featured, 1) == last
+    assert sorted(trained) == [20, 21, 22]

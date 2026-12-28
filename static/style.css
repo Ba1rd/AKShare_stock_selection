@@ -258,7 +258,8 @@ tbody tr + tr td { border-top: 1px solid #edf1f6 }
 :is(.stats, .metrics) small { display: block; color: var(--muted); margin-bottom: 4px; font-size: 13px }
 :is(.stats, .metrics) strong { font-size: 21px; font-weight: 600 }
 :is(.stats, .metrics) div:first-child strong { color: var(--blue) }
-#evalPane:not(:has(*)) { padding: var(--pad); color: var(--muted); text-align: center }
+#evalWindow { align-self: center; margin-left: auto; height: 29px }
+#rankResult:not(:has(*)), #evalPane:not(:has(*)) { padding: var(--pad); color: var(--muted); text-align: center }
 #evalPane p { font-size: 13px; color: var(--muted); padding: 0 var(--pad) 16px }
 .records :is(th, td) { padding: 0 8px }
 .records :is(th, td):first-child { text-align: left; padding-left: var(--pad) }
@@ -290,6 +291,38 @@ dialog .head { border-bottom: 1px solid var(--line) }
 .inner { padding: var(--pad) }
 .inner p { color: #51627b; line-height: 1.8; margin-top: 6px }
 #guide { width: min(560px, 92vw) }
+#rankDialog { width: min(660px, 94vw); max-width: 96vw; max-height: 94dvh }
+.rankTools, .rankPeriod, .rankNote { color: var(--muted); font-size: 13px }
+.rankTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px var(--pad) 0;
+  gap: 10px;
+}
+#rankResult .empty { min-height: 240px }
+#rankResult .metrics { padding-bottom: 12px }
+.rankPeriod { text-align: center; padding: 0 8px 14px }
+.rankNote { border-top: 1px solid var(--line); padding: 12px var(--pad); line-height: 1.7 }
+#rankResult .records { max-height: min(350px, 41vh) }
+#rankResult tr:hover td { background: #f8fafe }
+#rankResult .rankDay span { color: var(--muted) }
+.rankDay { display: flex; gap: 6px; align-items: center; text-align: left; width: 100%; min-height: 34px }
+.rankDay .icon { width: 14px; height: 14px; color: var(--blue); transform: rotate(-90deg) }
+.rankDay[aria-expanded=true] .icon { transform: none }
+#rankResult .rankPicks td { padding: 8px var(--pad); background: #f6f9ff; white-space: normal }
+.rankPicks div { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; padding: 4px 0; align-items: center }
+.rankPicks em { font-style: normal }
+.rankPeriod span { white-space: nowrap }
+#rankResult td b {
+  display: block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #deebff var(--rate), transparent var(--rate));
+  font-weight: 600;
+}
+#rankResult td:nth-child(3) b { background: linear-gradient(to right, #e9edf4 var(--rate), transparent var(--rate)) }
 p + h3 { margin-top: 18px }
 textarea {
   display: block;
@@ -379,6 +412,16 @@ form p { font-size: 13px }
   .tools { gap: 8px }
   .tableBox { max-height: calc(5 * var(--row) + var(--columns)) }
   .identity { gap: 5px }
+  .tabs { gap: 16px }
+  #rankResult .rankDay span { display: block }
+  .rankDay { gap: 3px }
+  .rankTools { padding-top: 10px }
+  .rankPicks div { grid-template-columns: 1.3fr 1fr auto }
+  #rankResult .records :is(td, th) { padding: 4px; font-size: 12px }
+  #rankResult .records :is(td, th):first-child { padding-left: 8px }
+  #rankResult .records :is(td, th):last-child { padding-right: 8px }
+  #rankResult td b { padding-inline: 2px }
+  .rankPeriod, .rankNote { font-size: 12px }
   .identity h2 { font-size: 17px }
   #code { font-size: 12px }
   #price strong { font-size: 23px }

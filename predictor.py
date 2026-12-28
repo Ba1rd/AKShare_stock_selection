@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from xgboost import XGBClassifier
 
-__kernel_version__ = "v3.0"
+__kernel_version__ = "v3.1"
 MIN_TRAIN_ROWS = 20
 
 PRICE_FEATURES = (
@@ -102,7 +102,9 @@ class Predictor:
             columns.extend(VOLUME_FEATURES)
         x = _matrix(known, columns)
         model = XGBClassifier(
-            n_estimators=60, max_depth=3, learning_rate=0.05,
+            n_estimators=40, max_depth=2, learning_rate=0.05,
+            # 长历史要求每个叶子有足够的样本，短历史降低门槛以允许分裂。
+            min_child_weight=max(1, min(20, len(known) // 20)), reg_lambda=10,
             subsample=0.8, colsample_bytree=0.8, eval_metric="logloss",
             random_state=42, n_jobs=1,
         )

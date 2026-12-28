@@ -14,6 +14,7 @@
     <nav>
       <button id="all" class="current">股票筛选</button>
       <button id="favorites">自选股 <span id="nStars">0</span></button>
+      <button id="rankOpen" aria-haspopup="dialog" disabled>排名验证</button>
     </nav>
     <div class="right">
       <label class="source"><i></i><select id="mode" aria-label="行情来源">
@@ -28,7 +29,7 @@
       <div class="controls">
         <button class="control" id="edit"><span data-icon="layers"></span>股票池 <b id="poolSize"></b><span data-icon="down"></span></button>
         <label class="control date">截止日<input id="end" type="date" min="2018-01-01" max="{{ last_close }}" value="{{ last_close }}" required></label>
-        <button class="primary" id="run"><span data-icon="scan"></span><span id="runText">开始筛选</span></button>
+        <button class="primary" id="run" title="重新获取行情并计算评分" disabled><span data-icon="scan"></span><span id="runText">刷新筛选</span></button>
       </div>
     </div>
     <p class="notice" id="demo" hidden>离线演示使用模拟价格、成交量和工作日。全部评分与验证仅供体验界面。</p>
@@ -67,6 +68,9 @@
           <div class="tabs">
             <button class="current" id="quotes">行情走势</button>
             <button id="history">历史验证</button>
+            <label class="mini" id="evalWindow" hidden><select id="evalDays" aria-label="个股验证窗口">
+              <option value="20">近 20 日</option><option value="60">近 60 日</option><option value="120">近 120 日</option>
+            </select></label>
           </div>
           <div id="quotePane">
             <div class="chartControls">
@@ -96,17 +100,32 @@
       <div class="actions"><button type="button" data-close>取消</button><button class="primary">保存并筛选</button></div>
     </form>
   </dialog>
+  <dialog id="rankDialog" aria-labelledby="rankTitle">
+    <div class="head"><h2 id="rankTitle">排名验证</h2><button data-close aria-label="关闭"><span data-icon="close"></span></button></div>
+    <div class="rankTools">
+      <span id="rankScope"></span>
+      <div class="tools" id="rankControls">
+        <label class="mini"><select id="topK" aria-label="每天取前几名"></select></label>
+        <label class="mini"><select id="rankDays" aria-label="排名验证窗口">
+          <option value="20">近 20 日</option><option value="60">近 60 日</option><option value="120">近 120 日</option>
+        </select></label>
+      </div>
+    </div>
+    <div id="rankResult" aria-live="polite"></div>
+    <p class="rankNote">点击日期查看入选股票。每日按未舍入的分数重排全池，末位同分平分名额，忽略当前排序和评分门槛。仅比较全池预测日、结果日均相同的记录。上涨率不代表交易收益。</p>
+  </dialog>
   <dialog id="guide">
     <div class="head"><h2>使用说明</h2><button data-close aria-label="关闭"><span data-icon="close"></span></button></div>
     <div class="inner">
       <h3>选择范围</h3>
       <p>编辑股票池或点星标收藏，最多同时筛选 20 只。自选股保存在当前浏览器。点击列名排序，点击股票查看日线和验证记录。</p>
+      <p>切换列表或重开页面时可复用 5 分钟内的完整结果。点击「刷新筛选」重新取数。缓存时间采用北京时间。</p>
       <h3>行情与评分</h3>
       <p>真实行情优先使用腾讯证券，失败时尝试东方财富。模型采用后复权，图表优先展示未复权价格。无法对齐时会注明后复权。停牌和节假日以个股实际末日为准。离线演示仅生成模拟数据。</p>
       <p>XGBoost 分别学习每只股票的价格和成交量特征，输出 0 至 100 分。高于 50 分判为上涨，平盘计为未上涨。评分不能直接当作上涨概率。</p>
       <h3>怎样看历史验证</h3>
-      <p>最近 20 个结果已知的交易日逐日重训。基准始终猜当时训练集中更常见的方向。Brier 分数衡量模型输出与实际结果的均方误差，越低越好。</p>
-      <p>验证使用当前后复权历史序列，样本较少，未计算交易成本或策略收益。</p>
+      <p>可选最近 20、60 或 120 个结果已知的交易日，逐日重新训练。方向基准始终猜当时训练集中更常见的方向。Brier 分数衡量模型输出与实际结果的均方误差，越低越好。对照组使用同一训练集的历史上涨频率。</p>
+      <p>「排名验证」比较每天排名靠前的股票和全池的次日上涨比例。验证使用当前后复权历史和当前名单，未计算交易成本或策略收益。</p>
     </div>
   </dialog>
 </body>

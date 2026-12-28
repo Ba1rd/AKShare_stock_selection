@@ -114,3 +114,16 @@ def test_numeric_trade_dates_are_not_reinterpreted_as_nanoseconds(prices):
     prices["date"] = prices.date.dt.strftime("%Y%m%d").astype(int)
     features = Predictor().add_features(prices)
     assert features.date.iloc[-1] == pd.Timestamp("2026-03-01")
+
+
+def test_regularized_trees_limit_complexity_but_can_split_short_histories(prices):
+    model = Predictor()
+    model.fit(model.add_features(prices))
+    params = model.model.get_params()
+    assert params["max_depth"] == 2
+    assert params["n_estimators"] == 40
+    assert params["reg_lambda"] == 10
+    assert params["min_child_weight"] == 1
+    large = pd.concat([prices.drop(columns="date")] * 10, ignore_index=True)
+    model.fit(model.add_features(large))
+    assert model.model.get_params()["min_child_weight"] == 20
