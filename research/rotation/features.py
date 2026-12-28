@@ -103,7 +103,7 @@ def indicators(tape, high, low, volume, ctx):
     add("illiquidity", np.log1p(roll(ratio(abs(ret) * 1e8, amount, 0), 20)))
     floor, cap = caps(tape)
     regular = (high <= cap) & (low >= floor) & (pre > 0)
-    available = tape.trading & ~tape.st & ~tape.dead & regular
+    available = tape.trading & ~tape.restricted & ~tape.dead & regular
     # 新股初期不作涨停信号。停牌、风险警示和特殊无价格限制日都会断板。
     observable = available & np.isfinite(x["ma60"])
     touched = (high == cap) & observable

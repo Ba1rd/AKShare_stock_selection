@@ -187,3 +187,15 @@ def test_calendar_attribution_is_lagged_and_does_not_cross_stage():
     assert r["quant_state"]["偏牛"]["index_n"] == 6
     m.loc[dates[26] :, "index_close"] *= 1000
     assert r == conditional(m, groups, 0, 25)
+
+
+def test_choice_key_binds_retirement_without_reading_later_dates():
+    tape, m, p = setup()
+    initial = selection(tape, m, p)
+    other, _, _ = setup()
+    other.retirement[1][5:, 3] = True
+    assert selection(other, m, p) == initial
+    changed, _, _ = setup()
+    changed.retirement[1][1:, 3] = True
+    changed.retirement[0][1, 3] = True
+    assert selection(changed, m, p)["key"] != initial["key"]

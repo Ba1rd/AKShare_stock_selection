@@ -11,7 +11,7 @@ import pandas as pd
 from research.feeds import AS_OF, checked, normalize_raw
 from research.scoring import inputs
 from research.rotation.universe import FIRST, ROOT, MARKETS, raw_checked, read_pool, verified_listings
-from research.rotation.execution import Tape, HORIZONS, labels
+from research.rotation.execution import Tape, HORIZONS, labels, RETIREMENT
 from study_data import write_json, fingerprint
 
 
@@ -137,6 +137,7 @@ def pack(out):
         dates=dates,
         symbols=symbols,
         listings=listing,
+        retirement=fingerprint(RETIREMENT),
         raw=source,
         refs=refs,
         tape=tape_hash,
@@ -153,11 +154,11 @@ def read_panel(out, targets=False):
     meta = json.loads((folder / "index.json").read_bytes())
     if list(read_pool().symbol) != meta["symbols"] or fingerprint(folder / "market.csv") != meta["market"]:
         raise ValueError("股票池或市场数据校验失败")
+    if meta.get("retirement") != fingerprint(RETIREMENT):
+        raise ValueError("退市整理日期已变，需重建研究数据")
     tape = Tape(tuple(meta["dates"]), tuple(meta["symbols"]), **arrays(folder / "tape", meta["tape"]))
     features = arrays(folder / "x", meta["features"])
-    market = pd.read_csv(
-        folder / "market.csv", index_col="date", parse_dates=["date"]
-    )
+    market = pd.read_csv(folder / "market.csv", index_col="date", parse_dates=["date"])
     if tuple(market.index.strftime("%Y-%m-%d")) != tape.dates:
         raise ValueError("环境交易日未对齐")
     y = arrays(folder / "y", meta["labels"]) if targets else {}

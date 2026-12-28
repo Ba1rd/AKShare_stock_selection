@@ -149,3 +149,35 @@ def test_early_stamp_and_minimum():
     assert f["commission"] == 500 and f["stamp"] == 120
     assert charge_fen(120000, True, Fees(), False)["stamp"] == 60
     assert sum(charge_fen(120000, True, ZERO, True).values()) == 0
+
+
+def test_retiring_after_st_lift_is_excluded_on_effective_day_only():
+    from research.rotation.features import indicators
+
+    symbols = ("600190", "300391", "000001")
+    t = fixture(72, "2025-03-26", symbols)
+    i = t.dates.index("2025-06-30")
+    assert not t.st[i, 0]
+    assert t.conditions[0][i - 1, 0] == 0
+    assert t.conditions[0][i, 0] != 0
+    assert t.conditions[0][i, 1] == 0
+    assert t.conditions[1][i, 0] == 0
+    assert np.isnan(labels(t, 2)[0][i - 1, 0])
+    ctx = pd.DataFrame({"mkt_ret20": 0.0}, index=pd.to_datetime(t.dates))
+    x = indicators(t, t.open, t.close, np.full_like(t.open, 2000), ctx)
+    assert x["eligible"][i - 1, 0] and not x["eligible"][i, 0]
+    assert x["eligible"][i, 1:].all()
+
+
+def test_retirement_opening_day_has_no_price_band_for_existing_holdings():
+    symbols = ("600190", "300391", "000001")
+    t = fixture(5, "2025-06-26", symbols)
+    assert t.dates[2] == "2025-06-30"
+    t.close[2:4, 0] = 450
+    t.pre[3, 0] = 500
+    assert t.conditions[1][2, 0] == 0
+    assert t.conditions[1][3, 0] == 5
+    y, exit_day = labels(t, 2)
+    assert y[0, 0] < -0.55 and exit_day[0, 0] == 2
+    trade = simulate(t, {0: DayPlan(symbols, 2)}).trades[0]
+    assert trade["sell"] == t.dates[2] and trade["return"] == pytest.approx(y[0, 0])

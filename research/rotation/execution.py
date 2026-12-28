@@ -1,6 +1,7 @@
 """按交易日序号运行。价格、现金与逐笔费用内部用分，输出金额用人民币元。"""
 
 from collections import Counter
+import csv
 from dataclasses import dataclass
 from functools import cached_property
 from math import floor, isfinite
@@ -9,6 +10,9 @@ import numpy as np
 
 from research.broker import Fees, Run, metrics, size_order
 from research.feeds import exchange_code
+from study_data import DOCS
+
+RETIREMENT = DOCS / "v6-retiring.csv"
 
 HORIZONS = (2, 3, 20, 60)
 STAMP_CHANGE = "2023-08-28"
@@ -39,6 +43,25 @@ class Tape:
             raise ValueError("日期、股票代码或行情维度错误")
 
     @cached_property
+    def retirement(self):
+        start = np.zeros_like(self.st)
+        active = np.zeros_like(self.st)
+        indices = {s: i for i, s in enumerate(self.symbols)}
+        dates = np.asarray(self.dates)
+        with RETIREMENT.open(encoding="utf8") as f:
+            for item in csv.DictReader(f):
+                s = item["symbol"]
+                if s in indices:
+                    start[dates == item["date"], indices[s]] = True
+                    active[dates >= item["date"], indices[s]] = True
+        return start, active
+
+    @cached_property
+    def restricted(self):
+        """退出 ST 后即使简称不再含 ST，退市整理期也不能开新仓。"""
+        return self.st | self.retirement[1]
+
+    @cached_property
     def conditions(self):
         low, high = caps(self)
         buy = np.zeros(self.pre.shape, dtype="i1")
@@ -47,7 +70,8 @@ class Tape:
         sell[self.close <= low] = 5
         for status, price in ((buy, self.open), (sell, self.close)):
             status[(price < low) | (price > high)] = 3
-        buy[self.st] = 2
+        sell[self.retirement[0]] = 0  # 整理期首日无涨跌幅限制，允许原持有人退出。
+        buy[self.restricted] = 2
         for status in (buy, sell):
             status[~self.trading] = 1
             status[self.dead] = 6

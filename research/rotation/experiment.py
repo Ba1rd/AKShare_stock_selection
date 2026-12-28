@@ -14,6 +14,7 @@ from research.feeds import MEMBERS, AS_OF, checked, exchange_code
 from research.results import CUT, STRESS
 from research.scoring import MODELS, ENGINE, bind_key
 from research.rotation.evidence import cohorts, conditional
+from research.rotation.context import activity
 from research.rotation.execution import DayPlan, simulate
 from research.rotation.evidence import audit, settlement, attribution, paired, annual, benchmark, ic_report
 from research.rotation.panel import digest, read_panel
@@ -41,6 +42,8 @@ def selection(tape, m, plans):
     key.update(digest([tape.dates[first : last + 1], tape.symbols, vars(Fees()), VARIANTS]).encode())
     for field in ("open", "close", "pre", "trading", "st", "dead"):
         key.update(np.ascontiguousarray(getattr(tape, field)[first : last + 1]).tobytes())
+    for mask in tape.retirement:
+        key.update(np.ascontiguousarray(mask[first : last + 1]).tobytes())
     key.update(m.iloc[first:last].to_csv(index=False, lineterminator="\n").encode())
     stats = {}
     for k in VARIANTS:
@@ -91,7 +94,10 @@ def reference_panel(out, tape, x):
             raise ValueError(f"{s} 复权行情与评分不符")
         hashes[s] = d.attrs["sha256"]
         required = (
-            tape.trading[first:, j] & ~tape.st[first:, j] & ~tape.dead[first:, j] & x["regular"][first:, j]
+            tape.trading[first:, j]
+            & ~tape.restricted[first:, j]
+            & ~tape.dead[first:, j]
+            & x["regular"][first:, j]
         )
         try:
             values = score_column(d, days, required)
@@ -256,6 +262,7 @@ def evaluate_stage(out, tape, x, m, targets, pred, plans, chosen, stage, bounds,
         benchmark=benchmark(m, first, last),
         accounts=stats,
         conditional=conditional(m, groups, first, last),
+        activity=activity(m.iloc[first:last]),
         costs=tests,
         paired=comparisons,
         sorts=diagnosis,
