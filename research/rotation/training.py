@@ -62,13 +62,13 @@ def population(x, key):
     return x["eligible"] & (x["trend_tier"] == 0)
 
 
-def model_matrix(x, m):
+def model_matrix(x, m, blind=False):
     shape = x[FACTORS[0]].shape
     panel = np.empty((*shape, len(FACTORS) + len(ENVIRONMENT)), dtype="f4")
     for j, k in enumerate(FACTORS):
         panel[:, :, j] = x[k]
     for j, k in enumerate(ENVIRONMENT, len(FACTORS)):
-        panel[:, :, j] = m[k].to_numpy()[:, None]
+        panel[:, :, j] = 0 if blind and k in ("amount_ratio", "amount_5_60") else m[k].to_numpy()[:, None]
     return panel
 
 
@@ -90,7 +90,7 @@ def run_fit(matrix, y, mask, eligible, cut, stop, workers, save=None):
     return forecasts, dict(rows=len(day), days=int(np.count_nonzero(np.bincount(day))))
 
 
-def signature(panel):
+def signature(panel, blind=False):
     return digest(
         [
             panel,
@@ -102,12 +102,28 @@ def signature(panel):
             TRAIN,
             MEMBERS,
             [version(k) for k in ["numpy", "pandas", "xgboost"]],
-            "rotation-net-1",
+            "rotation-blind-1" if blind else "rotation-net-1",
         ]
     )
 
 
-def load_batch(folder, tag, token):
+def model_keys(blind):
+    return {k: v for k, v in NET.items() if not blind or k != "all2"}
+
+
+def align_training(main, ablated):
+    """同一日期、同一群体、同一结算边界，只有大盘量能两列不同。"""
+    for a, b in zip(main, ablated, strict=True):
+        if (a["first"], a["last"]) != (b["first"], b["last"]):
+            raise ValueError("消融月份未对齐")
+        for k in model_keys(True):
+            original = a["models"][k]
+            control = b["models"][k]
+            if any(original[j] != control[j] for j in ("rows", "days", "exit_max")):
+                raise ValueError(f"{k} 消融训练样本不符")
+
+
+def load_batch(folder, tag, token, blind=False):
     meta = json.loads((folder / f"{tag}.json").read_bytes())
     path = folder / f"{tag}.npz"
     if token != meta["input"] or meta["scores"] != fingerprint(path):
@@ -117,19 +133,20 @@ def load_batch(folder, tag, token):
             raise ValueError("训练边界或记录异常")
         if fingerprint(folder / f"{tag}-{key}.ubj") != info["sha256"]:
             raise ValueError("模型文件校验失败")
-    if set(meta["models"]) != set(NET):
+    if set(meta["models"]) != set(model_keys(blind)):
         raise ValueError("回归模型不完整")
     return meta
 
 
-def train_months(out, workers=3, through=None):
+def train_months(out, workers=3, through=None, blind=False):
     tape, x, m, targets, key = read_panel(out, targets=True)
-    token = signature(key)
-    folder = out / "pred"
+    token = signature(key, blind)
+    folder = out / ("blind" if blind else "pred")
     folder.mkdir(parents=True, exist_ok=True)
-    matrix = model_matrix(x, m)
+    matrix = model_matrix(x, m, blind)
     first = int(np.searchsorted(tape.dates, TRAIN))
-    cohorts = {key: population(x, key) for key in NET}
+    subset = model_keys(blind)
+    cohorts = {key: population(x, key) for key in subset}
     cache = {h: {} for h in HORIZONS}
     for cut, stop in months(tape.dates):
         tag = tape.dates[cut][:7]
@@ -137,18 +154,18 @@ def train_months(out, workers=3, through=None):
             break
         meta_path = folder / f"{tag}.json"
         if meta_path.exists():
-            load_batch(folder, tag, token)
+            load_batch(folder, tag, token, blind)
             print(tag, "verified", flush=True)
             continue
         batch, statistics = {}, {}
-        for name, h in NET.items():
+        for name, h in subset.items():
             y = targets[f"ret{h}"]
             exits = targets[f"exit{h}"]
             mask = matured(cohorts[name], y, exits, first, cut)
             model_path = folder / f"{tag}-{name}.ubj"
             batch[name], info = run_fit(matrix, y, mask, x["eligible"], cut, stop, workers, model_path)
             info.update(exit_max=tape.dates[int(exits[mask].max())], sha256=fingerprint(model_path))
-            if name != "all2":
+            if name != "all2" and not blind:
                 info["ic"] = rolling(x, y, mask, first, cut, cache[h])
                 batch[f"ic{h}"] = combine(
                     x, cut, stop, x["eligible"], info["ic"]["weights"], "strength" if h <= 3 else "r60"
@@ -169,25 +186,28 @@ def train_months(out, workers=3, through=None):
         )
 
 
-def predictions(out, tape, x, token, end):
+def predictions(out, tape, x, token, end, blind=False):
     """选择期只打开选择期信号对应的月份。"""
-    folder = out / "pred"
-    matrix = {k: np.full(tape.close.shape, np.nan) for k in SERIES}
+    folder = out / ("blind" if blind else "pred")
+    keys = tuple(model_keys(True)) if blind else SERIES
+    matrix = {k: np.full(tape.close.shape, np.nan) for k in keys}
     audit = []
     for cut, stop in months(tape.dates):
         if cut > end:
             break
         tag = tape.dates[cut][:7]
-        meta = load_batch(folder, tag, signature(token))
+        meta = load_batch(folder, tag, signature(token, blind), blind)
         if (meta["first"], meta["last"]) != (tape.dates[cut], tape.dates[stop - 1]):
             raise ValueError("月度边界与日历不符")
         audit.append(meta)
         with np.load(folder / f"{tag}.npz", allow_pickle=False) as a:
-            for k in SERIES:
+            for k in keys:
                 block = a[k]
                 if not np.array_equal(np.isfinite(block), x["eligible"][cut:stop]):
                     raise ValueError(f"{tag} {k} 截面覆盖异常")
                 matrix[k][cut:stop] = block
+    if blind:
+        matrix = {k.replace("net", "blind"): v for k, v in matrix.items()}
     return matrix, audit
 
 
@@ -196,5 +216,6 @@ if __name__ == "__main__":
     cli.add_argument("--out", type=Path, default=ROOT)
     cli.add_argument("--workers", type=int, default=3, choices=range(1, 17))
     cli.add_argument("--through", help="最后一个需要计算的信号月份，YYYY-MM")
+    cli.add_argument("--blind", action="store_true", help="仅训练屏蔽大盘两列成交额比的四个对照")
     args = cli.parse_args()
-    train_months(args.out, args.workers, args.through)
+    train_months(args.out, args.workers, args.through, args.blind)

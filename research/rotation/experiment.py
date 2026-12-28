@@ -18,8 +18,8 @@ from research.rotation.context import activity
 from research.rotation.execution import DayPlan, simulate
 from research.rotation.evidence import audit, settlement, attribution, paired, annual, benchmark, ic_report
 from research.rotation.panel import digest, read_panel
-from research.rotation.policy import ranked, VARIANTS, decisions, make_plan
-from research.rotation.training import predictions, population, SERIES
+from research.rotation.policy import ranked, VARIANTS, decisions, make_plan, tiers
+from research.rotation.training import predictions, population, SERIES, align_training
 from research.rotation.universe import ROOT, read_pool
 from study_data import REFERENCES, fingerprint, write_json
 
@@ -137,6 +137,19 @@ def attach_reference(tape, x, new, old, chosen):
     return both
 
 
+def add_controls(tape, x, plans, blind_pred):
+    """固定仓位乘数，分别保留原回归和屏蔽两列成交额的回归。"""
+    fixed, blind = {}, {}
+    for i, plan in plans["quant_xgb"].items():
+        sizing = plans["no_volume"][i]
+        if sizing.h != plan.h:
+            raise ValueError("同仓期对照持有期限不符")
+        fixed[i] = DayPlan(plan.names, plan.h, sizing.risk, plan.liquidity)
+        idx = ranked(tape.symbols, tiers(x, plan.h)[i], blind_pred[f"blind{plan.h}"][i])
+        blind[i] = make_plan(tape.symbols, idx, i, plan.h, sizing.risk, x, True)
+    plans.update(fixed_xgb=fixed, blind_xgb=blind)
+
+
 def save_rows(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(path, encoding="utf-8-sig", index=False, lineterminator="\n")
@@ -157,6 +170,8 @@ def save_top(out, tape, x, m, plans, pred, chosen):
                 if key.startswith("matched")
                 else f"ic{h}"
                 if key in ("quant", "no_volume") or key.startswith("ic")
+                else f"blind{h}"
+                if key == "blind_xgb"
                 else f"net{h}"
             )
             for n, s in enumerate(plan.names):
@@ -247,10 +262,14 @@ def evaluate_stage(out, tape, x, m, targets, pred, plans, chosen, stage, bounds,
         (chosen, "matched"),
         ("quant", "no_volume"),
         ("quant", "quant_xgb"),
+        ("quant_xgb", "fixed_xgb"),
+        ("fixed_xgb", "blind_xgb"),
+        ("quant_xgb", "blind_xgb"),
+        ("quant_xgb", "matched_quant"),
         ("quant", "matched_quant"),
         ("quant", chosen),
         ("net2", "all2"),
-    ] + [(k, b) for k in (chosen, "quant", "all2") for b in MODELS]:
+    ] + [(k, b) for k in (chosen, "quant", "quant_xgb", "all2") for b in MODELS]:
         comparisons[f"{key}/{base}"] = [paired(runs[key], runs[base], size=n) for n in [20, 60]]
     for key in (*MODELS, *SERIES):
         h = 2 if key in MODELS else int(key[3:] if key.startswith(("net", "all")) else key[2:])
@@ -327,6 +346,10 @@ def evaluate(out, stage, gold=None):
         raise ValueError("无效阶段")
     verify_lock(json.loads(lock_path.read_bytes()), lock)
     choice = lock["choice"]
+    blind, controlled = predictions(out, tape, x, token, end, blind=True)
+    align_training(training, controlled)
+    add_controls(tape, x, new, blind)
+    pred.update(blind)
     ref, ref_key = reference_panel(out, tape, x)
     checks = check_legacy(out, tape, ref, gold) if gold else {}
     old = flatten_reference(tape, ref, first, end)
@@ -349,11 +372,13 @@ def evaluate(out, stage, gold=None):
         panel=token,
         reference=ref_key,
         training=digest(training),
+        ablation=digest(controlled),
         hashes=hashes,
         checks=checks,
         stages=all_stats,
     )
     write_json(out / "training.json", training)
+    write_json(out / "ablation.json", controlled)
     write_json(out / "results.json", book)
 
 
