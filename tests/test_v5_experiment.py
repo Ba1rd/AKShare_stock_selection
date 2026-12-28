@@ -141,6 +141,8 @@ def test_exports_last_signal_unfilled_and_no_t_plus_one_exit_on_last_entry(tmp_p
     panel = demo()
     lock = selection(panel)
     runs = evaluate(panel, lock)
+    (tmp_path / "selection.json").write_text("{}", encoding="utf8")
+    (tmp_path / "environment.csv").write_text("same", encoding="utf8")
     summary = export(tmp_path, panel, runs, lock)
     assert summary["stages"]["continuous"]["benchmark"]["net_return"] == 0
     assert summary["stages"]["validation"]["models"]["legacy"]["base"]["open_count"] == 3
@@ -169,3 +171,25 @@ def test_leg_returns_compound_and_overnight_gap_is_excluded_from_trade():
     assert info["gross"] == pytest.approx(11.6 / 10.5 - 1)
     assert info["net"] < info["gross"] and info["n"] == 1
     assert legs([], p.tape)["net"] is None
+
+
+def test_backtest_manifest_rejects_other_ranks_and_missing_events(tmp_path):
+    from research.run import export
+    from research.publication import verify_accounts
+
+    panel = demo()
+    lock = selection(panel)
+    (tmp_path / "selection.json").write_text("{}", encoding="utf8")
+    (tmp_path / "environment.csv").write_text("same", encoding="utf8")
+    export(tmp_path, panel, evaluate(panel, lock), lock)
+    files = verify_accounts(tmp_path)
+    assert len(files) == 45 * 3 + 4
+    rank = tmp_path / "top3.csv"
+    orig = rank.read_bytes()
+    rank.write_bytes(orig.replace(b"000001", b"999991"))
+    with pytest.raises(ValueError, match="top3.csv"):
+        verify_accounts(tmp_path)
+    rank.write_bytes(orig)
+    (tmp_path / "validation" / "legacy" / "base" / "events.csv").unlink()
+    with pytest.raises(ValueError, match="events.csv"):
+        verify_accounts(tmp_path)

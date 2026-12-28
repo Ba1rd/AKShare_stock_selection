@@ -77,3 +77,50 @@ def test_documented_lock_key_and_all_metrics():
         for model in cfg["stages"][stage]["models"].values():
             for metric in ("net_return", "trade_win", "day_win", "max_drawdown"):
                 assert f"{abs(model['base'][metric]):.2%}" in md
+
+
+def test_annual_market_selector_includes_every_reported_year():
+    from app import app
+    from research.publication import published
+
+    html = app.test_client().get("/research").get_data(as_text=True)
+    selector = html.split('id="horizon"', 1)[1].split("</select>", 1)[0]
+    yearly = {k for k in published()["world"]["correlation"]["HSI"]["same"] if len(k) == 4 and k.isdigit()}
+    assert yearly == {"2024", "2025", "2026"}
+    for key in sorted(yearly):
+        assert f'value="{key}"' in selector
+
+
+@pytest.mark.parametrize("change", ["stock", "trade_win", "fees", "month"])
+def test_snapshot_rejects_mixed_picks_stats_or_evidence(change):
+    from research.publication import published, verify
+
+    snap = published()
+    if change == "stock":
+        snap["history"][300]["picks"]["legacy"] = ["999991", "999992", "999993"]
+    elif change == "month":
+        snap["styles"]["months"]["2026-06"]["tech_return"] = 0
+    else:
+        snap["results"]["stages"]["validation"]["models"]["legacy"]["base"][change] = 0
+    with pytest.raises(ValueError):
+        verify(snap)
+
+
+def test_compact_refuses_to_reseal_modified_snapshot(tmp_path):
+    from research.publication import compact, published
+
+    snap = published()
+    snap["results"]["stages"]["continuous"]["models"]["legacy"]["base"]["fees"] = 0
+    with pytest.raises(ValueError):
+        compact(tmp_path / "none.json", snap)
+
+
+def test_ladder_sensitivity_visible_in_frozen_report():
+    from research.publication import published
+
+    evidence = published()["styles"]["strict"]
+    assert (evidence["screened"], evidence["available"]) == (28, 675)
+    assert evidence["months"]["2026-06"]["high_n"] == 53
+    assert evidence["months"]["2026-12"]["high_n"] == 74
+    assert evidence["delta"]["liquidity"]["continuation5"][1] < 0
+    assert evidence["delta"]["persistent"]["continuation5"][2] > 0

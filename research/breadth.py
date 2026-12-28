@@ -41,6 +41,9 @@ def daily_market(line, archive, amount):
         if (not values and top < 3) or (values and min(values.values()) >= 3 and max(values.values()) == top):
             leaders = values
 
+    # 在月表覆盖总量前保留梯队来源的冲突标记。未上报连板总数不等同于零。
+    top_mismatch = leaders is not None and day in archive and top != archive[day][2]
+    count_mismatch = leaders is not None and lb is not None and lb < len(leaders)
     if day in archive:
         up, lb, top, rate = archive[day]
         source = "lbw"
@@ -50,7 +53,8 @@ def daily_market(line, archive, amount):
     if not (0 <= lb <= up and top >= 0 and 0 <= rate <= 1 and amount > 0):
         raise ValueError(f"收盘广度异常 {day}")
     return dict(date=day, limit_up=up, lianban=lb, max_board=top, broken_rate=rate,
-                amount=amount, high=leaders, source=source)
+                amount=amount, high=leaders, source=source,
+                top_mismatch=top_mismatch, count_mismatch=count_mismatch)
 
 
 def cached(path, url, online):

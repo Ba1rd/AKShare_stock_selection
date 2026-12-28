@@ -18,7 +18,46 @@ def read(path):
     return json.loads(path.read_text(encoding="utf8"))
 
 
+def account_files(out):
+    names = [out / k for k in ("selection.json", "results.json", "top3.csv", "environment.csv")]
+    for stage in ("selection", "validation", "continuous"):
+        for model in MODELS:
+            for name in ("base", "moderate", "cautious", "zero", "stress"):
+                for log in ("daily", "trades", "events"):
+                    names.append(out / stage / model / name / (log + ".csv"))
+    return names
+
+
+def bind_accounts(out):
+    files = {
+        path.relative_to(out).as_posix(): sha256(path.read_bytes()).hexdigest()
+        for path in account_files(out)
+    }
+    (out / "accounts.json").write_text(json.dumps(files, indent=2) + "\n", encoding="utf8", newline="\n")
+
+
+def verify_accounts(out):
+    hashes = read(out / "accounts.json")
+    files = account_files(out)
+    for path in files:
+        key = path.relative_to(out).as_posix()
+        if not path.is_file() or sha256(path.read_bytes()).hexdigest() != hashes.get(key):
+            raise ValueError(f"回测文件缺失或与本次输出不符 {key}")
+    return files
+
+
+def digest(snapshot):
+    data = {k: v for k, v in snapshot.items() if k != "checksum"}
+    return sha256(
+        json.dumps(
+            data, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")
+        ).encode()
+    ).hexdigest()
+
+
 def verify(snapshot):
+    if snapshot.get("checksum") != digest(snapshot):
+        raise ValueError("快照与回测结果的完整性校验失败")
     data = snapshot["results"]
     history = snapshot["history"]
     dates = [d["date"] for d in history]
@@ -76,6 +115,7 @@ def published():
 def build(out):
     import pandas as pd
 
+    verify_accounts(out)
     results = read(out / "results.json")
     lock = read(out / "selection.json")
     if lock["key"] != results["key"] or results["choices"] != lock["choices"]:
@@ -128,16 +168,19 @@ def build(out):
         as_of=env.index[-1],
         version="5.0.0",
     )
+    snapshot["checksum"] = digest(snapshot)
     verify(snapshot)
     return snapshot
 
 
 def compact(path, snap):
     """保留计算指标、选股代码和组合净值，完整交易流水只在本地。"""
+    verify(snap)
     view = {k: v for k, v in snap.items() if k != "results"}
     view["world"] = dict(
         snap["world"], correlation={k: v for k, v in snap["world"]["correlation"].items() if k != "NKY"}
     )
+    view["checksum"] = digest({**view, "results": snap["results"]})
     # 按交易日和情景换行，便于版本差异核对。
     body = json.dumps(view, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     body = body.replace('},{"date":', '},\n{"date":').replace('],"market@35":{', '],\n"market@35":{')
@@ -157,23 +200,28 @@ def render_offline(data, path):
 
 
 def bundle(out, path):
-    files = [
+    from .feeds import REFERENCES, read_universe, checked
+    from .breadth import TECH
+
+    files = verify_accounts(out)
+    files += [
         out / name
         for name in (
-            "results.json",
-            "selection.json",
-            "environment.csv",
+            "accounts.json",
             "observations.csv",
             "correlations.csv",
             "international.json",
             "phase.csv",
             "structure.json",
             "styles.json",
-            "top3.csv",
         )
     ]
-    for folder in ("selection", "validation", "continuous", "structure", "scores"):
-        files.extend(sorted((out / folder).rglob("*.csv")))
+    symbols = read_universe().symbol.tolist()
+    tables = [out / "structure" / f"{code}.csv" for code in (*REFERENCES, *TECH)]
+    tables.extend(out / "scores" / f"{code}.csv" for code in symbols)
+    for file in tables:
+        checked(file)
+    files.extend(tables)
     with ZipFile(path, "w", compression=ZIP_DEFLATED, compresslevel=7) as z:
         hashes = {}
 
@@ -187,8 +235,14 @@ def bundle(out, path):
         put("universe-v5.csv", DOCS / "universe-v5.csv")
         put("README.md", ROOT / "README.md")
         put("v5-protocol.md", DOCS / "v5-protocol.md")
-        for item in sorted(out.glob("*/*.json")):
-            if item.parent.name in ("prices", "raw", "scores", "tech"):
+        for folder, names in [
+            ("prices", [*symbols, *REFERENCES]),
+            ("raw", symbols),
+            ("scores", symbols),
+            ("tech", TECH),
+        ]:
+            for code in names:
+                item = out / folder / f"{code}.json"
                 put("fingerprints/" + item.relative_to(out).as_posix(), item)
         z.writestr("SHA256SUMS.txt", "".join(f"{h}  {k}\n" for k, h in hashes.items()))
     with ZipFile(path) as z:

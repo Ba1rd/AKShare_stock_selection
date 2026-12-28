@@ -96,3 +96,26 @@ def test_broken_or_internally_conflicting_lists_never_count_as_failures():
     for v in [[['A',3],['A',4]], [['A',3]], [['B',2],['A',4]]]:
         row=daily_market(['2026-12-01',10,10,16,0,2,5,4,v],{},3000)
         assert row['high'] is None
+
+
+def test_ladder_conflict_sensitivity_preserves_source_and_excludes_both_neighbors():
+    import research.regime as regime
+
+    def record(height, count, archive_height):
+        day = '2026-06-01'
+        line = [day, 10, 10, 16, 0, 2, count, height, [['甲', height], ['乙', 3], ['乙', 3]]]
+        return daily_market(line, {day: (16, 6, archive_height, .2)}, 3000)
+
+    daily = pd.DataFrame([record(3, 2, 3), record(4, 2, 5), record(5, 1, 5),
+                          record(6, None, 6), record(7, 3, 7)])
+    assert daily['top_mismatch'].tolist() == [False, True, False, False, False]
+    assert daily['count_mismatch'].tolist() == [False, False, True, False, False]
+    assert daily.lianban.tolist() == [6] * 5
+    assert daily.max_board.tolist() == [3, 5, 5, 6, 7]
+    lists = regime.strict_ladders(daily)
+    assert lists.count() == 3
+    main_n, main_ok = continuation(daily.high)
+    strict_n, strict_ok = continuation(lists)
+    assert main_n.sum() == 8 and main_ok.sum() == 4
+    assert strict_n.iloc[:3].isna().all() and strict_n.iloc[-1:].isna().all()
+    assert strict_n.iloc[3] == 2 and strict_ok.iloc[3] == 1

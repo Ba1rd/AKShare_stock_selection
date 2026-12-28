@@ -85,6 +85,11 @@ def continuation(lists, minimum=3):
     return pd.Series(n, index=lists.index), pd.Series(hit, index=lists.index)
 
 
+def strict_ladders(breadth):
+    """仅用于稳健性检查。置空冲突日，保留交易日序列以免跨天误判晋级。"""
+    return breadth.high.mask(breadth.top_mismatch | breadth.count_mismatch, None)
+
+
 def forward_stats(frame, price, tech, leaders):
     df = frame.copy()
     p = price.reindex(frame.index)
@@ -178,8 +183,19 @@ def generate(out, cache, online=False):
         raise ValueError("大盘样本覆盖不足")
     write_table(out / "environment.csv", frame.reset_index(), "沪深300、200股、科技ETF、连板网、三才聚、腾讯")
     obs = forward_stats(frame.loc[BEGIN:], p, t, b.high)
+    styles = report(obs, p, t)
+    screened = strict_ladders(b)
+    strict = forward_stats(frame.loc[BEGIN:], p, t, screened)
+    sensitivity = report(strict, p, t)
+    styles["strict"] = dict(
+        screened=int(b.high.count() - screened.count()), available=int(screened.count()),
+        top_mismatch=int(b.top_mismatch.sum()), count_mismatch=int(b.count_mismatch.sum()),
+        **{key: sensitivity[key] for key in ("delta", "months", "liquidity", "persistent", "macro_liquidity")},
+    )
+    for key in ("high_n", "high_hit", "high5_n", "high5_hit"):
+        obs[f"strict_{key}"] = strict[key]
     write_table(out / "observations.csv", obs.reset_index(), "事后验证，禁止用于打分")
-    write_json(out / "styles.json", report(obs, p, t))
+    write_json(out / "styles.json", styles)
     print(len(obs), "个交易日，台账", b.source.value_counts().to_dict(), "有效梯队", b.high.count())
     print(obs.iloc[-1][["state", "width", "liquidity", "persistent", "tech_count", "board", "style"]])
 

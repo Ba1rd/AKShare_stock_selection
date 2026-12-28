@@ -55,10 +55,17 @@ async function check(browser, offline) {
   assert.match(await $('#styleTable').textContent(),/偏熊·缩量.*42\.95%/)
   await $('#styleGroup').selectOption('style')
   assert.match(await $('#styleTable').textContent(),/高标集中.*41\.35%/)
+  assert.match(await $('#difference').textContent(),/28 .*?-7\.93.*?-17\.10.*?3\.02/)
+  assert.match(await $('#compare').textContent(),/18\/53.*?21\/74/)
   await $('#volumeWindow').selectOption('liquidity')
+  assert.match(await $('#difference').textContent(),/28 .*?6\.72.*?-0\.77.*?16\.70/)
   assert.match(await $('#conditions').textContent(),/138/)
   await $('#monthA').selectOption('2026-04')
   assert.match(await $('#compare').textContent(),/2026-04/)
+  for (const [year, value] of [['2024','0.399'],['2025','0.730'],['2026','0.464']]) {
+    await $('#horizon').selectOption(year)
+    assert.ok((await $('#international tbody tr').first().textContent()).includes(value))
+  }
   await $('#horizon').selectOption('60')
   assert.match(await $('#international').textContent(),/60/)
   await $('#instrument').selectOption('512480')

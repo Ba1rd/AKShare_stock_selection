@@ -147,7 +147,11 @@ function compare(){
     ['日均连板家数',d=>fmt(d.lianban)],['连板占涨停',d=>pct(d.concentration)],
     ['三板以上晋级',d=>rate(d)],['五板以上晋级',d=>rate(d,'5')]
   ]
-  table('compare',['统计项',...keys],metrics.map(([k,f])=>[k,...keys.map(day=>f(styles.months[day]))]))
+  const rows=metrics.map(([k,f])=>[k,...keys.map(day=>f(styles.months[day]))])
+  for(const [post,n] of [['',3],['5',5]]) {
+    rows.push(['剔除冲突日 ≥'+n+' 板',...keys.map(day=>rate(styles.strict.months[day],post))])
+  }
+  table('compare',['统计项',...keys],rows)
 }
 $('monthA').onchange=$('monthB').onchange=compare
 compare()
@@ -162,8 +166,11 @@ function conditions(){
     ['后 20 日科技收益',d=>pct(d.tech_next20)],['已知窗口',d=>d.tech_n]
   ]
   table('conditions',['日均或比率',...names],rows.map(([title,f])=>[title,...names.map(s=>f(styles[k][s]))]))
-  const delta=styles.delta[k].continuation5
-  $('difference').textContent=delta?`五板及以上股票，缩量日相对正常日的晋级率差为 ${fmt(delta[0]*100)} 个百分点，95% 区间为 [${fmt(delta[1]*100)}, ${fmt(delta[2]*100)}] 个百分点。`:'可比较样本不足。'
+  const difference=series=>{
+    const delta=series.delta[k].continuation5
+    return delta?`差 ${fmt(delta[0]*100)} 个百分点，95% 区间 [${fmt(delta[1]*100)}, ${fmt(delta[2]*100)}]。`:'可比较样本不足。'
+  }
+  $('difference').textContent=`五板及以上晋级率，缩量相对正常${difference(styles)}剔除 ${styles.strict.screened} 个最高板或家数有冲突的交易日后，${difference(styles.strict)}`
 }
 $('volumeWindow').onchange=conditions
 conditions()

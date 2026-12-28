@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .broker import Bar, limits
+from .publication import bind_accounts
 from .feeds import AS_OF, MEMBERS, DEFAULT_DIR, checked, exchange_code, normalize_raw, read_universe
 from .results import CUT, Panel, eligible, evaluate, legs, paired, period, ranking, selection
 from .scoring import ENGINE, MODELS, bind_key
@@ -197,6 +198,7 @@ def export(out, panel, runs, lock):
         for left, right in [(MODELS[1], MODELS[0]), (MODELS[2], MODELS[0]), (MODELS[1], MODELS[2])]:
             info["paired"][left + " minus " + right] = paired(daily[left], daily[right])
     write_json(out / "results.json", result)
+    bind_accounts(out)
     return result
 
 
