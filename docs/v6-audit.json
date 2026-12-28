@@ -1,0 +1,50 @@
+{
+  "panel": "c6a51b0e85e3ce05395df96f65eea37ae05755cde0e85d178eb5a6643c6804ff",
+  "days": 1253,
+  "symbols": 2150,
+  "traded": 2653302,
+  "risk_traded": 29549,
+  "delisted": 21,
+  "seed": 20261228,
+  "n": 50000,
+  "additional": 1000,
+  "crosscheck": {
+    "primary": 127,
+    "primary_bars": 156322,
+    "original": 200,
+    "original_bars": 144902,
+    "filled": 1010,
+    "events": "e288bc76df0f4ac8ef7b521032d8df84cebb9875e7ea8bbed885605ba88ed66b",
+    "mapping": "3c545a47b7c7b291c8040ddd8005d46fa452c9de347c3640271df9381390e578"
+  },
+  "tests": {
+    "2": {
+      "checked": 50981,
+      "settled": 2613629,
+      "delayed": 8408,
+      "writeoff": 9,
+      "unfilled_or_open": 80321
+    },
+    "3": {
+      "checked": 50997,
+      "settled": 2610711,
+      "delayed": 8807,
+      "writeoff": 14,
+      "unfilled_or_open": 83239
+    },
+    "20": {
+      "checked": 51066,
+      "settled": 2489887,
+      "delayed": 10818,
+      "writeoff": 99,
+      "unfilled_or_open": 204063
+    },
+    "60": {
+      "checked": 51320,
+      "settled": 2159965,
+      "delayed": 10623,
+      "writeoff": 378,
+      "unfilled_or_open": 533985
+    }
+  }
+}
