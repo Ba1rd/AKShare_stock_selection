@@ -13,7 +13,7 @@ import requests
 
 from research.feeds import AS_OF, MEMBERS, RAW, _frame, checked, exchange_code, read_universe, write_table
 from research.scoring import _one, inputs
-from study_data import DOCS, REFERENCES
+from study_data import DOCS, REFERENCES, fingerprint
 
 ROOT = Path("output/v6")
 FIRST = "2021-11-01"
@@ -116,6 +116,21 @@ def price(out, s):
     write_table(path, t, t.attrs["source"])
 
 
+def raw_checked(path):
+    meta = json.loads(path.with_suffix(".json").read_bytes())
+    if fingerprint(path) != meta["sha256"]:
+        raise ValueError("未复权缓存校验失败")
+    d = pd.read_csv(path, parse_dates=["date"])
+    if len(d) != meta["rows"] or set(d) != set(RAW.split(",")):
+        raise ValueError("未复权缓存字段不符")
+    missing = d.volume.isna()
+    if (missing & d.tradestatus.ne(0)).any():
+        raise ValueError("非停牌日不可填充成交量")
+    d.loc[missing, "volume"] = 0
+    d.attrs.update(meta)
+    return d
+
+
 def raw(out, symbols):
     import baostock as bs
 
@@ -130,7 +145,7 @@ def raw(out, symbols):
         for s in symbols:
             target = out / "baostock" / (s + ".csv")
             if target.with_suffix(".json").exists():
-                checked(target)
+                raw_checked(target)
                 continue
             code = ("sh." if s[0] == "6" else "sz.") + exchange_code(s, AS_OF)
             for i in range(3):
