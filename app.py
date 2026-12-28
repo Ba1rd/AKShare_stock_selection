@@ -13,8 +13,9 @@ from pandas import DataFrame
 
 from evaluate_predictor import SnapshotEvaluation
 from market import (SUPPORTED_PREFIXES, demo_history, fetch_daily, fetch_quotes,
-                    latest_close_date, validate_symbol)
-from predictor import Predictor
+                    latest_close_date, load_context, validate_symbol)
+from predictor import DEFAULT_MODEL, MODEL_NAMES, Predictor
+from signals import describe
 from ranking import summarize_ranking
 
 app = Flask(__name__)
@@ -29,6 +30,8 @@ SNAPSHOT_LIMIT = 64
 @dataclass
 class Snapshot:
     key: tuple[str, str, str]  # symbol, YYYYMMDD, mode
+    model: str
+    reference_id: str
     features: DataFrame
     row: dict
     expires: float | None
@@ -39,8 +42,31 @@ class Snapshot:
 
 
 snapshots: OrderedDict[str, Snapshot] = OrderedDict()
-in_flight: dict[tuple[str, str, str], Future] = {}
+in_flight: dict[tuple, Future] = {}
+references: OrderedDict[tuple, Future] = OrderedDict()
 snapshot_lock = Lock()
+
+
+def _load_reference(end, mode):
+    data = load_context(end, mode)
+    expires = monotonic() + SCREEN_TTL if not data.attrs.get("issues") else 0
+    return uuid4().hex, data, expires
+
+
+def reference_for(end, mode, refresh):
+    """一批股票共用同一时点的指数和基金。延迟、缺失和失败均不缓存为成功。"""
+    key = end, mode
+    with snapshot_lock:
+        future = references.get(key)
+        if future is not None and future.done():
+            if refresh or future.exception() or monotonic() >= future.result()[2]:
+                future = None
+        if future is None:
+            references[key] = future = workers.submit(_load_reference, end, mode)
+            if len(references) > 8:
+                references.popitem(last=False)
+        references.move_to_end(key)
+    return future.result()[:2]
 
 
 def get_snapshot(token):
@@ -52,16 +78,23 @@ def get_snapshot(token):
 @app.get("/")
 def index():
     return render_template("index.html", last_close=latest_close_date().isoformat(),
-                           prefixes=SUPPORTED_PREFIXES)
+                           prefixes=SUPPORTED_PREFIXES, models=MODEL_NAMES, default_model=DEFAULT_MODEL)
 
 
-def analyze(symbol, end, mode):
+def analyze(symbol, end, mode, model, context):
     load = demo_history if mode == "demo" else fetch_daily
     raw = load(symbol, end_date=end)
-    predictor = Predictor()
-    features = predictor.add_features(raw)
+    predictor = Predictor.from_name(model)
+    features = predictor.add_features(raw, context)
     if features.empty or features.iloc[-1]["date"] != raw.iloc[-1]["date"]:
         raise ValueError("最新一日特征不足，请检查行情或更换截止日")
+    signals = describe(features)
+    if model.startswith(("market", "full")) and signals["market"]["state"] == "未知":
+        raise ValueError("当日大盘参考行情不足，无法使用该模型")
+    if model.startswith("full"):
+        missing = [fund["symbol"] for fund in signals["etfs"] if fund["score"] is None]
+        if missing:
+            raise ValueError("当日 ETF 行情不足，无法使用全因子模型 " + "、".join(missing))
     predictor.fit(features)
     score = float(predictor.predict(features))
     quotes, basis = raw, "模拟"
@@ -77,35 +110,37 @@ def analyze(symbol, end, mode):
                model_source=raw.attrs.get("source", "AKShare"), basis=basis,
                stale=bool(raw.attrs.get("stale") or quotes.attrs.get("stale")),
                date=bars.iloc[-1]["date"], close=close, change=close / previous - 1,
-               score=score, samples=int(features["target_up_next"].count()),
+               score=score, samples=predictor.samples, model=model, signals=signals,
                bars=bars.to_dict(orient="records"), cached=False,
                fetched_at=datetime.now(ZoneInfo("Asia/Shanghai")).isoformat())
     return row, features
 
 
-def _load_snapshot(key):
+def _load_snapshot(job, context):
+    key, model, reference_id = job
     try:
-        row, features = analyze(*key)
+        row, features = analyze(*key, model, context)
         reusable = not row["stale"] and row["basis"] != "后复权"
         expires = monotonic() + SCREEN_TTL if reusable else None
         with snapshot_lock:
-            snapshots[row["id"]] = Snapshot(key, features, row, expires)
+            snapshots[row["id"]] = Snapshot(key, model, reference_id, features, row, expires)
             if len(snapshots) > SNAPSHOT_LIMIT:
                 snapshots.popitem(last=False)
         return row
     finally:
         with snapshot_lock:
-            del in_flight[key]
+            del in_flight[job]
 
 
-def _screen_future(key, refresh):
+def _screen_future(key, refresh, model, reference_id, context):
+    job = key, model, reference_id
     # Share pending work before submission so duplicates do not occupy worker slots.
     with snapshot_lock:
-        if key in in_flight:
-            return in_flight[key]
+        if job in in_flight:
+            return in_flight[job]
         # Only the newest snapshot for a key can be reused, even if refresh fails.
         for snapshot in reversed(snapshots.values()):
-            if snapshot.key != key:
+            if (snapshot.key, snapshot.model, snapshot.reference_id) != job:
                 continue
             if not refresh and snapshot.expires is not None and monotonic() < snapshot.expires:
                 # A partial cache hit must survive the new symbols in this scan.
@@ -115,8 +150,8 @@ def _screen_future(key, refresh):
                 return hit
             snapshot.expires = None
             break
-        in_flight[key] = workers.submit(_load_snapshot, key)
-        return in_flight[key]
+        in_flight[job] = workers.submit(_load_snapshot, job, context)
+        return in_flight[job]
 
 
 @app.post("/api/screen")
@@ -124,6 +159,9 @@ def screen():
     data = request.get_json(silent=True)
     if not isinstance(data, dict) or data.get("mode") not in ("live", "demo"):
         return jsonify(error="请选择真实行情或离线演示"), 400
+    model = data.get("model", DEFAULT_MODEL)
+    if not isinstance(model, str) or model not in MODEL_NAMES:
+        return jsonify(error="未知的因子组合"), 400
     refresh = data.get("refresh", False)
     if not isinstance(refresh, bool):
         return jsonify(error="refresh 必须是布尔值"), 400
@@ -141,7 +179,9 @@ def screen():
     except (ValueError, TypeError):
         return jsonify(error="请输入有效的六位 A 股代码"), 400
 
-    futures = {s: _screen_future((s, end.strftime("%Y%m%d"), data["mode"]), refresh)
+    cutoff, mode = end.strftime("%Y%m%d"), data["mode"]
+    reference_id, context = reference_for(cutoff, mode, refresh)
+    futures = {s: _screen_future((s, cutoff, mode), refresh, model, reference_id, context)
                for s in symbols}
     rows, errors = [], []
     for symbol, future in futures.items():
@@ -153,7 +193,7 @@ def screen():
             app.logger.exception("Analysis failed for %s", symbol)
             errors.append(dict(symbol=symbol, message="分析失败，请检查数据源并重试"))
     rows.sort(key=lambda row: row["score"], reverse=True)
-    return jsonify(mode=data["mode"], rows=rows, errors=errors)
+    return jsonify(mode=mode, model=model, rows=rows, errors=errors)
 
 
 def valid_window(periods):
@@ -191,9 +231,10 @@ def ranking():
     pool = [get_snapshot(token) for token in ids]
     if any(item is None for item in pool):
         return jsonify(error="行情快照已过期，请重新筛选"), 404
-    if (len({s.key[1:] for s in pool}) != 1 or len({s.key[0] for s in pool}) != len(pool)
+    if (len({(s.key[1:], s.model, s.reference_id) for s in pool}) != 1
+            or len({s.key[0] for s in pool}) != len(pool)
             or any(s.row["stale"] for s in pool)):
-        return jsonify(error="需要同一模式和截止日下的完整行情，请刷新后重试"), 400
+        return jsonify(error="需要同一模型、模式、截止日和参考批次的完整行情，请刷新后重试"), 400
 
     jobs = {s.key[0]: evaluators.submit(s.evaluate, periods) for s in pool}
     histories = {symbol: job.result()["records"] for symbol, job in jobs.items()}

@@ -444,3 +444,110 @@ form p { font-size: 13px }
   #stocks :is(th, td):last-child { padding-right: 7px }
   #stocks td, .pick strong { font-size: 13px }
 }
+
+/* Active model and same-date market evidence. */
+.modelPicker { margin-right: auto; color: var(--muted); font-size: 13px }
+.modelPicker select { appearance: auto; padding-right: 0; color: var(--ink); font-weight: 600; min-width: 0 }
+#stocks :is(th, td):nth-child(2) { width: 17% }
+#stocks th:nth-child(3) { width: 13% }
+#stocks th:nth-child(4) { width: 15% }
+#stocks :is(th, td):nth-child(5) { width: 16% }
+#stocks .activity { width: 12% }
+.activity small { display: block; color: var(--muted); font-weight: 400 }
+.ratio { font-size: 13px }
+#signalLine { font-size: 13px; color: var(--blue); margin-left: auto }
+#factorPane { padding: 0 var(--pad) 16px; overflow: auto; scrollbar-width: thin; container-type: inline-size }
+.signalSummary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.signalSummary section + section { padding-left: 20px; border-left: 1px solid var(--line) }
+.signalSummary h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap }
+.signalSummary h3 strong { color: var(--blue); font-size: 20px }
+.signalSummary h3 .up { color: var(--rise) }
+.signalSummary h3 .down { color: var(--fall) }
+.signalSummary em { font-size: 13px; font-weight: 500; font-style: normal }
+.signalSummary p { color: #52637d; margin-top: 3px }
+.fundTitle { padding-block: 14px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px }
+.fundTitle small { color: var(--muted) }
+.funds th { position: static; padding-inline: 4px; height: 32px }
+.funds td { font-size: 14px; font-weight: 500; height: 54px; padding-inline: 4px }
+.funds :is(th, td):first-child { text-align: left; padding-left: 9px }
+.funds :is(th, td):last-child { padding-right: 10px }
+.funds button { display: flex; align-items: center; text-align: left; gap: 10px; height: 100%; font-weight: 600 }
+.funds button::before {
+  content: ""; width: 6px; height: 6px; border: solid #75869f;
+  border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
+}
+.funds button[aria-expanded=true]::before { transform: rotate(135deg) }
+.funds small { display: block; color: var(--muted); font-weight: 400 }
+.funds .fundDetail td { height: auto; white-space: normal; padding: 8px 10px; font-size: 12px; background: #f3f7ff }
+.fundDetail span { display: inline-block; margin-right: 10px; line-height: 2 }
+.fundRow:hover { background: #f7faff }
+.factorNote { padding-top: 10px; border-top: 1px solid var(--line); color: #52637d; font-size: 13px; line-height: 1.7 }
+.factorNote summary { color: var(--blue); margin-top: 4px }
+.factorNote details p { margin-top: 8px }
+@media (max-height: 890px) {
+  .signalSummary { padding-block: 12px }
+  .funds td { height: 46px }
+  .fundTitle { padding-block: 10px 7px }
+}
+@media (max-width: 950px) {
+  .modelPicker { margin: 0; padding-inline: 9px }
+  .toolbar { gap: 10px }
+}
+@media (max-width: 870px) {
+  .toolbar { display: grid; grid-template-columns: 1fr auto }
+  .controls { grid-column: 1/-1; justify-content: end }
+}
+@media (max-width: 720px) {
+  .controls { display: contents }
+  .modelPicker { grid-column: 1/-1; justify-content: space-between; grid-row: 3 }
+  .tabs { gap: 16px }
+}
+@media (max-width: 440px) {
+  .tabs { font-size: 13px; gap: 10px }
+  #signalLine { font-size: 12px }
+  #evalWindow { padding-left: 4px; font-size: 12px }
+  #evalWindow select { padding-right: 16px }
+  #evalWindow::after { right: 6px }
+}
+@media (max-width: 360px) {
+  #signalLine { display: none }
+  .tabs { gap: 6px }
+}
+@container (max-width: 535px) {
+  #stocks :is(th, td):nth-child(5) { display: none }
+  #stocks :is(th, td):nth-child(2) { width: 20% }
+  #stocks th:nth-child(3) { width: 15% }
+  #stocks th:nth-child(4) { width: 17% }
+  #stocks .activity { width: 16% }
+}
+@container (max-width: 410px) {
+  #stocks .activity { display: none }
+  #stocks :is(th, td):nth-child(2) { width: 24% }
+  #stocks th:nth-child(3) { width: 19% }
+  #stocks th:nth-child(4) { width: 20% }
+}
+@container (max-width: 505px) {
+  .signalSummary { grid-template-columns: 1fr; gap: 10px; padding-block: 10px }
+  .signalSummary section + section { border: 0; padding-left: 0 }
+  .signalSummary h3 { font-size: 14px; margin-bottom: 0 }
+  .signalSummary h3 strong { font-size: 16px }
+  .signalSummary p { line-height: 1.5; font-size: 12px }
+  .funds .excess { display: none }
+  .funds :is(td, th) { padding-inline: 2px; font-size: 12px }
+  .funds button { gap: 4px }
+  .funds :is(th, td):first-child { padding-left: 3px }
+  .funds :is(th, td):last-child { padding-right: 3px }
+  .fundTitle h3 { font-size: 14px }
+  .fundTitle small { font-size: 11px }
+}
+
+@media (max-width: 940px) {
+  #content:has(#factorPane:not([hidden])) { height: auto }
+  #factorPane { overflow: visible }
+}

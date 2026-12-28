@@ -1,4 +1,5 @@
 import { drawChart } from './chart.js'
+import { factorCells, factorHeaders, factorView, ratioText } from './factors.js'
 
 const $ = id => document.getElementById(id)
 const icons = {
@@ -50,7 +51,10 @@ let favorites = false, rows = [], selected, period = 60, kind = 'candles'
 let sort = 'score', direction = -1, loading = false, dispose
 let pane = 'quotes', cutoff, mode, issues = []
 const visibleRows = () => rows.filter(r => (!favorites || stars.has(r.symbol)) && Number(score(r.score)) >= Number($('min').value))
-  .sort((a, b) => direction * (Number(a[sort]) - Number(b[sort])))
+  .sort((a, b) => {
+    if (a[sort] == null || b[sort] == null) return Number(a[sort] == null) - Number(b[sort] == null)
+    return direction * (Number(a[sort]) - Number(b[sort]))
+  })
 
 async function post(path, body) {
   const response = await fetch('/api/' + path, {
@@ -98,6 +102,7 @@ function renderRows() {
       <td><button class="pick"><strong>${label(s)}</strong><small>${s}${note}</small></button></td>
       <td>${r.close.toFixed(2)}</td><td class="${tone(r.change)}">${change(r.change)}</td>
       <td class="trend">${spark(r)}</td>
+      <td class="activity"><span class="ratio">${ratioText(r.volumeRatio)}</span><small>${r.signals.volume.state}</small></td>
       <td><strong class="score">${score(r.score)}</strong><div class="meter"><i style="width:${score(r.score)}%"></i></div></td>
     </tr>`
   }).join('')
@@ -117,10 +122,21 @@ function showDetail() {
   $('star').setAttribute('aria-label', stars.has(r.symbol) ? '移出自选' : '加入自选')
   $('asOf').textContent = [r.date, r.source, r.basis, r.stale ? '可能停牌或延迟' : r.cached ? '缓存 ' + r.fetched_at.slice(11, 16) : ''].filter(Boolean).join(' · ')
   $('price').innerHTML = `<strong>${r.close.toFixed(2)}</strong> <span class="${tone(r.change)}">${change(r.change)}</span>`
-  for (const tab of ['quotes', 'history']) $(tab).classList.toggle('current', pane === tab)
+  for (const tab of ['quotes', 'factors', 'history']) {
+    $(tab).classList.toggle('current', pane === tab)
+    $(tab).setAttribute('aria-pressed', pane === tab)
+  }
+  $('signalLine').hidden = pane !== 'quotes'
+  $('signalLine').textContent = r.signals.volume.state + ' · 大盘' + r.signals.market.state + ' ›'
+  $('factorPane').hidden = pane !== 'factors'
   $('quotePane').hidden = pane !== 'quotes'
   $('evalWindow').hidden = $('evalPane').hidden = pane !== 'history'
   if (pane === 'history') return verify(r)
+  if (pane === 'factors') {
+    $('factorPane').innerHTML = factorView(r.signals, r.model)
+    $('factorPane').scrollTop = 0
+    return
+  }
   const bars = r.bars
   for (const n of [5, 20]) $('ma' + n).textContent = 'MA' + n + '  ' + (bars.slice(-n).reduce((s, b) => s + b.close, 0) / n).toFixed(2)
   $('volume').textContent = '成交量 ' + (bars.at(-1).volume / 10000).toFixed(2) + ' 万手'
@@ -240,6 +256,7 @@ $('topK').onchange = $('rankDays').onchange = verifyRanking
 
 function reportIssues() {
   const warnings = issues.map(e => [e.symbol, e.message].filter(Boolean).join(' '))
+  warnings.push(...new Set(rows.flatMap(r => r.signals.issues)))
   for (const row of rows) {
     if (row.stale) warnings.push(row.symbol + ' 行情截至 ' + row.date + '，请核对停牌或数据延迟')
     if (row.basis === '后复权') warnings.push(row.symbol + ' 未复权行情无法对齐，已显示后复权价格')
@@ -271,15 +288,15 @@ async function scan(refresh = false) {
   issues = []
   rows = []
   $('issues').hidden = true
-  const controls = ['mode', 'edit', 'run', 'end', 'all', 'favorites', 'rankOpen']
+  const controls = ['mode', 'model', 'edit', 'run', 'end', 'all', 'favorites', 'rankOpen']
   controls.forEach(id => { $(id).disabled = true })
   $('runText').textContent = '筛选中…'
   $('status').textContent = '正在计算 ' + list.length + ' 只股票'
   renderRows()
   try {
     if (list.length) {
-      const result = await post('screen', {symbols: list, end: cutoff, mode, refresh})
-      rows = result.rows
+      const result = await post('screen', {symbols: list, end: cutoff, mode, refresh, model: $('model').value})
+      rows = result.rows.map(r => ({...r, volumeRatio: r.signals.volume.ratio}))
       issues = result.errors
     }
   } catch (e) {
@@ -325,7 +342,7 @@ function switchList(value) {
 $('all').onclick = () => switchList(false)
 $('favorites').onclick = () => switchList(true)
 $('run').onclick = () => scan(true)
-$('mode').onchange = () => {
+$('model').onchange = $('mode').onchange = () => {
   if (!$('end').checkValidity()) $('end').value = cutoff
   scan()
 }
@@ -349,7 +366,15 @@ document.querySelectorAll('[data-sort]').forEach(btn => {
     renderRows()
   }
 })
-for (const tab of ['quotes', 'history']) $(tab).onclick = () => {
+$('signalLine').onclick = () => $('factors').click()
+$('factorPane').onclick = e => {
+  const button = e.target.closest('.fundRow button')
+  if (!button) return
+  const target = $(button.getAttribute('aria-controls'))
+  target.hidden = !target.hidden
+  button.setAttribute('aria-expanded', !target.hidden)
+}
+for (const tab of ['quotes', 'factors', 'history']) $(tab).onclick = () => {
   pane = tab
   showDetail()
 }
@@ -395,9 +420,14 @@ $('poolForm').onsubmit = e => {
 }
 
 $('download').onclick = () => {
-  const csv = ['股票代码,简称,行情日期,收盘价,涨跌幅,上涨评分,训练样本,价格口径,行情来源,模型数据源,可能延迟',
-    ...visibleRows().map(r => [r.symbol, names[r.symbol] || '', r.date, r.close.toFixed(2),
-      change(r.change), score(r.score), r.samples, r.basis, r.source, r.model_source, r.stale ? '是' : '否'].join(','))]
+  const visible = visibleRows()
+  if (!visible.length) return
+  const keys = ['股票代码', '简称', '行情日期', '收盘价', '涨跌幅', '上涨评分', '训练样本',
+    '价格口径', '行情来源', '模型数据源', '可能延迟', '评分模型', ...factorHeaders(visible[0].signals)]
+  const csv = [keys.join(','),
+    ...visible.map(r => [r.symbol, names[r.symbol] || '', r.date, r.close.toFixed(2),
+      change(r.change), score(r.score), r.samples, r.basis, r.source, r.model_source, r.stale ? '是' : '否',
+      r.model, ...factorCells(r.signals)].join(','))]
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv.join('\r\n')], {type: 'text/csv;charset=utf-8'}))
   a.download = `AKShare-${mode === 'demo' ? '离线演示' : '真实行情'}-${cutoff}.csv`

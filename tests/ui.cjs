@@ -14,6 +14,40 @@ async function check(browser) {
   await ready()
   assert.equal(await ui('#rows tr').count(), 8)
   assert.equal(await ui('#rankOpen').count(), 1)
+  assert.equal(await ui('#model').count(), 1)
+  assert.equal(await ui('#model').inputValue(), 'legacy')
+  await ui('#factors').click()
+  assert.match(await ui('#factorPane').textContent(), /量比.*沪深300.*ETF/s)
+  assert.equal(await ui('#factorPane .fundRow').count(), 4)
+  for (const code of ['510050', '510300', '510500', '512100']) {
+    assert.match(await ui('#factorPane').textContent(), new RegExp(code))
+  }
+  const fund = ui('#factorPane .fundRow button').first()
+  await fund.click()
+  assert.equal(await fund.getAttribute('aria-expanded'), 'true')
+  assert.match(await ui('#factorPane .fundDetail:visible').textContent(), /均线.*高点/s)
+  for (const width of [1440, 960, 800, 390, 320]) {
+    await page.setViewportSize({width, height: 840})
+    assert.ok(await ui('#factorPane').evaluate(el => el.scrollWidth <= el.clientWidth))
+    if (width <= 940) {
+      assert.ok(await ui('#factorPane').evaluate(el => el.scrollHeight <= el.clientHeight),
+        'Mobile users should scroll the page to see the remaining evidence')
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+  }
+  await page.setViewportSize({width: 1440, height: 900})
+  const selectedModel = page.waitForRequest('**/api/screen')
+  await ui('#model').selectOption('full@35')
+  assert.equal((await selectedModel).postDataJSON().model, 'full@35')
+  await ready()
+  await ui('#factors').click()
+  assert.match(await ui('#factorPane').textContent(), /35%/)
+  await ui('[data-sort=volumeRatio]').click()
+  const ratios = (await ui('#rows .ratio').allTextContents()).map(parseFloat)
+  assert.equal(ratios.length, 8)
+  assert.deepEqual(ratios, [...ratios].sort((a, b) => b - a))
+  await ui('#model').selectOption('legacy')
+  await ready()
   await page.reload()
   await ready()
   assert.match(await ui('#asOf').textContent(), /缓存 \d\d:\d\d/)
@@ -103,7 +137,12 @@ async function check(browser) {
   await ui('#download').click()
   const csv = await pending
   assert.match(csv.suggestedFilename(), /离线演示/)
-  assert.match(readFileSync(await csv.path(), 'utf8'), /000001/)
+  const csvText = readFileSync(await csv.path(), 'utf8')
+  assert.match(csvText, /000001/)
+  assert.match(csvText, /评分模型.*量比.*大盘.*510050.*510300.*510500.*512100/)
+  assert.match(csvText, /legacy/)
+  const lines = csvText.trim().split(/\r?\n/)
+  assert.ok(lines.every(row => row.split(',').length === lines[0].split(',').length))
   for (const width of [1440, 960, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 800 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)

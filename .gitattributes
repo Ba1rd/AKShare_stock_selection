@@ -1,1 +1,5 @@
 docs/study-*.json text eol=lf
+.DS_Store export-ignore
+__pycache__ export-ignore
+*.log export-ignore
+query_log.txt export-ignore

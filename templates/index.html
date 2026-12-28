@@ -26,6 +26,13 @@
   <main class="wrap">
     <div class="toolbar">
       <h1 id="title">选股工作台</h1>
+      <label class="control modelPicker">模型
+        <select id="model" aria-label="评分模型">
+          {% for key, label in models.items() %}
+          <option value="{{ key }}" {% if key == default_model %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
       <div class="controls">
         <button class="control" id="edit"><span data-icon="layers"></span>股票池 <b id="poolSize"></b><span data-icon="down"></span></button>
         <label class="control date">截止日<input id="end" type="date" min="2018-01-01" max="{{ last_close }}" value="{{ last_close }}" required></label>
@@ -50,7 +57,8 @@
           <table id="stocks">
             <thead><tr><th aria-label="自选"></th><th><button data-sort="symbol">股票</button></th>
               <th><button data-sort="close">收盘价</button></th><th><button data-sort="change">涨跌幅</button></th>
-              <th class="trend">近 20 日</th><th><button data-sort="score">上涨评分</button></th>
+              <th class="trend">近 20 日</th>
+              <th class="activity"><button data-sort="volumeRatio" title="相对此前 20 日均量">量比</button></th><th><button data-sort="score">上涨评分</button></th>
             </tr></thead><tbody id="rows"></tbody>
           </table>
           <div id="empty" class="empty" role="status">正在读取行情…</div>
@@ -67,7 +75,9 @@
           </div>
           <div class="tabs">
             <button class="current" id="quotes">行情走势</button>
+            <button id="factors">因子评价</button>
             <button id="history">历史验证</button>
+            <button id="signalLine" title="查看量能与大盘依据"></button>
             <label class="mini" id="evalWindow" hidden><select id="evalDays" aria-label="个股验证窗口">
               <option value="20">近 20 日</option><option value="60">近 60 日</option><option value="120">近 120 日</option>
             </select></label>
@@ -81,6 +91,7 @@
             <div id="chart"></div>
             <div class="stats" id="stats"></div>
           </div>
+          <div id="factorPane" hidden aria-label="因子评价"></div>
           <div id="evalPane" hidden aria-live="polite"></div>
         </div>
       </section>
@@ -122,7 +133,9 @@
       <p>切换列表或重开页面时可复用 5 分钟内的完整结果。点击「刷新筛选」重新取数。缓存时间采用北京时间。</p>
       <h3>行情与评分</h3>
       <p>真实行情优先使用腾讯证券，失败时尝试东方财富。模型采用后复权，图表优先展示未复权价格。无法对齐时会注明后复权。停牌和节假日以个股实际末日为准。离线演示仅生成模拟数据。</p>
-      <p>XGBoost 分别学习每只股票的价格和成交量特征，输出 0 至 100 分。高于 50 分判为上涨，平盘计为未上涨。评分不能直接当作上涨概率。</p>
+      <p>默认保留 v3.1。使用「模型」切换后按所选组合重训。各股票分别训练 XGBoost，收缩版使用 35% 的模型输出和 65% 的历史上涨频率。上涨评分取 0 至 100 分。高于 50 分判为上涨，平盘计为未上涨。评分不能直接当作上涨概率。</p>
+      <h3>怎样读因子</h3>
+      <p>「量比」可排序。点击「因子评价」查看量能、大盘趋势和四只 ETF 的强弱依据。所有评价以所选股票收盘日为准。只有所选模型用到的指标参与训练。某只基金缺数时，依赖它的全因子模型不可用。</p>
       <h3>怎样看历史验证</h3>
       <p>可选最近 20、60 或 120 个结果已知的交易日，逐日重新训练。方向基准始终猜当时训练集中更常见的方向。Brier 分数衡量模型输出与实际结果的均方误差，越低越好。对照组使用同一训练集的历史上涨频率。</p>
       <p>「排名验证」比较每天排名靠前的股票和全池的次日上涨比例。验证使用当前后复权历史和当前名单，未计算交易成本或策略收益。</p>

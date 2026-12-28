@@ -6,7 +6,9 @@ from xgboost import XGBClassifier
 
 from signals import ETFS, enrich
 
-__kernel_version__ = "v3.3.0"
+__kernel_version__ = "v4.0.0"
+DEFAULT_MODEL = "legacy"
+SHRINK = .35
 MIN_TRAIN_ROWS = 20
 
 PRICE_FEATURES = (
@@ -27,6 +29,15 @@ CANDIDATES = {
     "market": RELATIVE_PRICE + RELATIVE_VOLUME + MARKET,
     "full": RELATIVE_PRICE + RELATIVE_VOLUME + MARKET + FUNDS,
 }
+
+MODEL_NAMES = {
+    "legacy": "原模型 v3.1",
+    "price": "相对价格",
+    "volume": "价格与量能",
+    "market": "量价与大盘",
+    "full": "全因子含 ETF",
+}
+MODEL_NAMES.update({k + "@35": MODEL_NAMES[k] + " · 收缩" for k in CANDIDATES})
 
 
 def trade_dates(dates: pd.Series) -> pd.Series:
@@ -63,6 +74,12 @@ class Predictor:
         self.feature_cols = []
         self.samples = 0
         self.prior = None
+
+    @classmethod
+    def from_name(cls, name):
+        if not isinstance(name, str) or name not in MODEL_NAMES:
+            raise ValueError("未知的因子组合")
+        return cls(name.split("@")[0], SHRINK if name.endswith("@35") else 1.0)
 
     @classmethod
     def for_frame(cls, frame):

@@ -147,7 +147,7 @@ def test_cli_refuses_to_use_a_stale_feature_day(monkeypatch, tmp_path, capsys):
     source = market.demo_history("600000", "20260111")
     monkeypatch.setattr(ak, "stock_zh_a_hist_tx", lambda **kwargs: source)
     add_features = cli.Predictor.add_features
-    monkeypatch.setattr(cli.Predictor, "add_features", lambda self, raw: add_features(self, raw).iloc[:-1])
+    monkeypatch.setattr(cli.Predictor, "add_features", lambda self, raw, context=None: add_features(self, raw, context).iloc[:-1])
     assert cli.main() != 0
     assert "最新" in capsys.readouterr().err
     assert not (tmp_path / "logs" / "query.log").exists()

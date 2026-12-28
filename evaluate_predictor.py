@@ -7,7 +7,7 @@ from threading import Lock
 
 import pandas as pd
 
-from predictor import MIN_TRAIN_ROWS, Predictor, trade_dates
+from predictor import DEFAULT_MODEL, MIN_TRAIN_ROWS, MODEL_NAMES, Predictor, trade_dates
 
 
 def _summary(records):
@@ -112,7 +112,7 @@ def _print_ranking(result):
 
 
 def run_evaluation(total_stocks=20, predictions_per_stock=5, *,
-                   from_file="stock_codes.txt", seed=42, end_date=None, top_k=None):
+                   from_file="stock_codes.txt", seed=42, end_date=None, top_k=None, model=DEFAULT_MODEL):
     """按股票抽样，按逐日记录汇总。排名只比较全池共同的交易区间。"""
     from datetime import date
 
@@ -136,12 +136,19 @@ def run_evaluation(total_stocks=20, predictions_per_stock=5, *,
     if top_k is not None and (type(top_k) is not int or not 1 <= top_k < len(selected)):
         raise ValueError(f"--top-k 必须是小于抽样股票池数量（{len(selected)}）的正整数。")
     # 失败的股票保留空记录，避免悄悄缩小排名范围。
+    predictor = Predictor.from_name(model)
+    context = None
+    if predictor.profile in ("market", "full"):
+        cutoff = end_date or market.latest_close_date().strftime("%Y%m%d")
+        context = market.load_context(cutoff, "live")
+        for issue in context.attrs.get("issues", []):
+            print(issue)
     histories = {symbol: [] for symbol in selected}
     records = []
     for symbol in selected:
         try:
             bars = market.fetch_daily(symbol, **fetch_options)
-            features = Predictor().add_features(bars)
+            features = predictor.add_features(bars, context)
             result = walk_forward(features, periods=predictions_per_stock)
         except Exception as error:
             print(f"{symbol}  评估失败  {error}")
@@ -169,12 +176,13 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=42, help="抽样随机种子")
     parser.add_argument("--end", metavar="YYYYMMDD", help="行情截止日，默认最近收盘日")
     parser.add_argument("--top-k", type=int, metavar="K", help="比较评分前 K 名与抽样全池的次日上涨率")
+    parser.add_argument("--model", choices=MODEL_NAMES, default=DEFAULT_MODEL, help="因子组合")
     args = parser.parse_args(argv)
     if args.stocks <= 0 or args.periods <= 0:
         parser.error("股票数和检验期数必须为正数。")
     try:
         run_evaluation(args.stocks, args.periods, from_file=args.file, seed=args.seed,
-                       end_date=args.end, top_k=args.top_k)
+                       end_date=args.end, top_k=args.top_k, model=args.model)
     except (OSError, UnicodeError) as error:
         parser.error(f"无法读取股票代码文件  {error}")
     except ValueError as error:

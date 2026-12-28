@@ -4,12 +4,11 @@ from collections import defaultdict
 from statistics import mean
 
 from evaluate_predictor import _summary
-from predictor import CANDIDATES
+from predictor import CANDIDATES, SHRINK
 from ranking import summarize_ranking
 from signals import ETFS, REGIMES, fund_state, volume_state
 from study_data import POOLS
 
-SHRINK = .35
 
 
 def trial_names():
