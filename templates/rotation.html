@@ -123,6 +123,12 @@
         <div class="scroll"><table id="pairs"><thead><tr><th>策略减对照</th><th>净收益差</th><th>20 日区块</th><th>60 日区块</th></tr></thead><tbody></tbody></table></div>
       </div>
       <div class="tray detail">
+        <h2>第三名与候补同分，会改变结果吗？</h2>
+        <p>看过复验结果后追加的独立检验。原策略同档同分时按代码升序选股。将同分顺序倒过来，或改用同日个股净收益差异训练的截面回归，仓位和持有期规则不变。</p>
+        <div class="scroll"><table id="tieTable"><thead><tr><th>原策略</th><th>边界同分 / 信号日</th><th>有预算时同分 / 有预算日</th><th>原净收益</th><th>同分倒序</th><th>截面回归</th><th>截面平仓胜率</th><th>截面最大回撤</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">以上结果用于判断排名的稳定性，未参与原策略的选择。股票代码会反映上市板块等差异，倒序仅是敏感性检验。</p>
+      </div>
+      <div class="tray detail">
         <h2>排序与兑现净收益的关系</h2>
         <p>按当时有退出标签的股票计算每日秩相关并等权平均。分组从低分到高分，列出实际净收益，均未采用事后数据选股。</p>
         <div class="scroll"><table id="ic"><thead><tr><th>评分方法</th><th>有效天数</th><th>Rank IC</th><th>最低组</th><th>第 2 组</th><th>第 3 组</th><th>第 4 组</th><th>最高组</th></tr></thead><tbody></tbody></table></div>

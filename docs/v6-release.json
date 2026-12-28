@@ -1,9 +1,11 @@
 {
+  "v6-ranking.md": "0fa6ee4ccff3d6334a542b025ca4a40975a9e6eb6e08552a69df702da6cb2da9",
+  "v6-ranking.json": "ea9bece24fa2d9a42bf843982a2a42a95e74266f37b9734af8c7ae4e3aa5d31c",
   "v6-diagnostics.md": "994eceb41c8fed628affc25f3b3cc6294531d89c87eb920dc49bcc4771d2c231",
   "v6-diagnostics.json": "779426102755ee2fca8af835206833d79a11f234e3de8ede50f5ca694623e598",
   "v6-results.json": "00db56a6d166674b25f664963bfe117d5fee4ee54c0c1f5839ad1bcb81d1b15a",
   "v6-selection.json": "cf7a37604f303d62bb9364857f1072dcad2839d3925f2394b41a2e09c0da1d0f",
-  "v6-snapshot.json": "be8a345a31ee1ff5598318139d43be0f35ea3a64771d2023b9d23e9b1d8f13b0",
+  "v6-snapshot.json": "f40f9cfbdb4ac0d72ef0336848f0b2e035a608c1e3fe87648800f5f9bcf2d00d",
   "v6-audit.json": "033d8db5ce497801e3136148af586a1b45bb59c13027b9909bef016727185fc6",
   "universe-v6.csv": "333ceddb8154cf03e07242db162aad4e2573f6ddd505767b9bb33c14a68b55c8",
   "v6-input-map.csv": "3c545a47b7c7b291c8040ddd8005d46fa452c9de347c3640271df9381390e578",

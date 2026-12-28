@@ -247,3 +247,20 @@ def test_published_v6_links_all_dates_and_controls():
         for p, q in zip(page["plans"][a], page["plans"][b], strict=True):
             assert p[0] == q[0]
             assert p[3] == q[3]
+
+
+def test_post_hoc_ranking_evidence_and_tie_flags_are_separate():
+    page = checked_page()
+    for stage, n in [("validation", 239), ("continuous", 724), ("selection", 485)]:
+        subset = page["ranking"][stage]
+        assert len(subset) == 7
+        assert subset["net2"]["counts"]["days"] == n
+        assert (
+            subset["net2"]["base"]["net_return"] == page["stages"][stage]["accounts"]["net2"]["net_return"]
+        )
+    info = page["ranking"]["validation"]
+    assert info["net2"]["counts"]["ties"] == 214
+    assert info["net3"]["base"]["net_return"] > 0 > info["net3"]["reverse"]["stats"]["net_return"]
+    assert page["ties"]["net20"][-1] == [16, 13]
+    assert len(page["ties"]["net2"]) == 725
+    assert set(page["ties"]) == {"all2", "net2", "net3", "net20", "net60"}

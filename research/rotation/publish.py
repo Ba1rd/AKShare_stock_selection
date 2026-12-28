@@ -14,7 +14,8 @@ import pandas as pd
 from research.feeds import AS_OF, MEMBERS, exchange_code
 from research.rotation.panel import digest
 from research.rotation.policy import VARIANTS
-from research.rotation.training import SERIES
+from research.rotation.training import SERIES, NET
+from research.rotation.ranking import BASE, ALTERNATES, count_ties
 from research.rotation.universe import ROOT, read_pool
 from research.scoring import MODELS
 from study_data import DOCS, fingerprint, write_json
@@ -61,7 +62,19 @@ DIAG = (
         )
     ),
 )
+RANK_FILES = (
+    "ranking/orders.csv",
+    *(
+        f"ranking/{stage}-{k}-{mode}-{kind}.csv"
+        for stage in STAGES
+        for k in BASE
+        for mode in ALTERNATES
+        for kind in ("daily", "events", "trades")
+    ),
+)
 RELEASE = (
+    "v6-ranking.md",
+    "v6-ranking.json",
     "v6-diagnostics.md",
     "v6-diagnostics.json",
     "v6-results.json",
@@ -394,6 +407,51 @@ def diagnostic_ok(out, book, extra):
         ensure((out / p).is_file() and fingerprint(out / p) == extra["hashes"][p], "追加诊断文件指纹不符")
 
 
+def ranking_ok(out, book, data):
+    extra = read(out / "ranking.json")
+    ensure(
+        extra.get("post_hoc") is True
+        and extra["reference"] == fingerprint(out / "results.json")
+        and all(extra[k] == book[k] for k in ("panel", "training", "selection")),
+        "同分诊断与主比较不符",
+    )
+    ensure(set(extra["hashes"]) == set(RANK_FILES), "同分记录缺文件")
+    for f in RANK_FILES:
+        ensure(fingerprint(out / f) == extra["hashes"][f], "同分诊断指纹不符")
+    dates = [m["date"] for m in data["market"]]
+    by_key = defaultdict(list)
+    for r in rows(out / "ranking/orders.csv"):
+        k = r["model"]
+        i = len(by_key[k])
+        ensure(k in BASE and i < len(dates) and dates[i] == r["signal"], "同分日历不符")
+        h, risk, _, picks = data["plans"][k][i]
+        ensure(
+            [s[0] for s in picks] == [r[f"base{j}"] for j in (1, 2, 3)]
+            and int(r["h"]) == h
+            and abs(float(r["risk"]) - risk) < 1.0e-7,
+            "同分名单不符",
+        )
+        by_key[k].append(
+            dict(
+                pool=int(r["pool"]),
+                lost=int(r["lost"]),
+                risk=float(r["risk"]),
+                flat=r["flat"] == "True",
+                ridge_lost=int(r["ridge_lost"]),
+            )
+        )
+    for k in BASE:
+        ensure(len(by_key[k]) == len(dates), "同分记录不全")
+        for stage in STAGES:
+            src = data["stages"][stage]
+            info = extra["stages"][stage][k]
+            base = book["stages"][stage]["accounts"][k]
+            ensure(all(base[j] == v for j, v in info["base"].items()), "同分诊断的原账户有误")
+            ensure(count_ties(by_key[k], src["start"], src["stop"]) == info["counts"], "同分统计不符")
+    data["ranking"] = extra["stages"]
+    data["ties"] = {k: [[a["pool"], a["lost"]] for a in by_key[k]] for k in NET}
+
+
 def build(out):
     from research.rotation.training import align_training, load_batch, signature
 
@@ -434,6 +492,7 @@ def build(out):
     m = market_records(out)
     ensure(set(factors) == {r["date"][:7] for r in m} and len(main) == len(factors), "训练月份不全")
     data = build_series(out, book, m)
+    ranking_ok(out, book, data)
     data.update(factors=factors, checks=book["checks"], symbols=len(panel["symbols"]))
     return data
 
@@ -442,7 +501,7 @@ def publish(out, docs=DOCS):
     ensure(
         all(
             fingerprint(out / f) == fingerprint(docs / ("v6-" + f))
-            for f in ("results.json", "selection.json", "audit.json", "diagnostics.json")
+            for f in ("results.json", "selection.json", "audit.json", "diagnostics.json", "ranking.json")
         ),
         "公开文件未与复算结果同步",
     )
@@ -480,7 +539,7 @@ def bundle(out, path):
             hashes[name] = sha256(content).hexdigest()
             z.writestr(name, content)
 
-        for f in (*BUNDLE, *ARTIFACTS, "diagnostics.json", *DIAG):
+        for f in (*BUNDLE, *ARTIFACTS, "diagnostics.json", *DIAG, "ranking.json", *RANK_FILES):
             put(f, out / f)
         put("README.md", PROJECT / "README.md")
         for f in (*RELEASE, "v6-release.json"):

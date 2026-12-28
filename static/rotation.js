@@ -210,6 +210,10 @@
       return cells([n+1,`<b class="ticker">${ticker(s,d)}</b>`,why,val,buy,sell,colored(a?.[2])])
     }).join(''))
     $('rankNote').textContent='按信号日归集，显示本区间内的后续成交。尚未完整结算时不计算整组收益。未成交不以第四名替补。'+(legacy?'上涨评分不代表可兑现收益。':method.startsWith('ic')?'因子分用于排序，不能直接解释为收益率。':'预测值为参考预算下的回归估计，实际订单金额和费用可能不同。')
+    const tie=data.ties[method]?.[idx]
+    if(tie?.[1]) {
+      $('rankNote').textContent= tie[0]+' 只股票与第三名处于同一档且分数相同，其中 '+tie[1]+' 只因代码顺序未入选。'+$('rankNote').textContent
+    }
     const current=section.accounts[key].daily[idx-section.start-1]
     $('atDate').innerHTML=[['账户',change(chartLines[0][idx-section.start])],['对照',change(chartLines[1][idx-section.start])],['沪深 300',change(chartLines[2][idx-section.start])],['仓位',pct(current?.[1]||0,1)]].map(([name,val])=>`<span>${name} <b>${val}</b></span>`).join('')
     pointer()
@@ -232,6 +236,11 @@
   }
   const interval=values=>values?'['+values.map(v=>fixed(v*100)).join(', ')+'] 个百分点':'—'
   function evidence() {
+    table('tieTable',Object.entries(data.ranking[phase]).map(([k,v])=>{
+      const c=v.counts, r=v.ridge.stats
+      return cells([names[k],`${c.ties} / ${c.days}`,`${c.active_ties} / ${c.active}`,
+        colored(v.base.net_return),colored(v.reverse.stats.net_return),colored(r.net_return),pct(r.trade_win),pct(r.max_drawdown)])
+    }).join(''))
     const a=section.activity
     const s=a.standardized
     let message='当前区间没有两组各满 10 天的牛熊档，暂不计算分层差异。'

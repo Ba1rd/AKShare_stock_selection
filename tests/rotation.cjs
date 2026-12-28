@@ -44,6 +44,7 @@ async function check(browser,offline) {
   await g("#model").selectOption("blind_xgb")
   await g("#model").selectOption("quant_xgb")
   assert.match(await g("#ranks tbody").textContent(),/未到/)
+  assert.match(await g("#rankNote").innerText(),/16 只股票.*13 只/)
   await shot("desktop")
   const current=await g("#signal").inputValue()
   await g("#curve").focus()
@@ -76,6 +77,8 @@ async function check(browser,offline) {
   assert.equal(await g("#model").inputValue(),"quant_xgb")
   await click('[data-view="evidence"]')
   assert.equal(await g("#joint tbody tr").count(),9)
+  assert.equal(await g("#tieTable tbody tr").count(),7)
+  assert.match(await g("#tieTable").innerText(),/724/)
   await shot("evidence")
   for(const width of [1280,1040,900,768,640,440,390,360,320]){
     await page.setViewportSize({width,height:850})
