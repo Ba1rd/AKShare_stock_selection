@@ -8,6 +8,8 @@ import akshare as ak
 import numpy as np
 import pandas as pd
 
+from signals import ETFS, INDEX, context_frame
+
 # AKShare 1.20.39 通过全局配置为各次 HTTP 请求设置连接与读取超时。
 ak.set_timeout((3, 6))
 
@@ -107,17 +109,38 @@ def fetch_daily(
     if adjust not in ("qfq", "hfq", ""):
         raise ValueError("复权方式应为 qfq、hfq 或空字符串")
 
-    params = dict(start_date=start_date, end_date=end.strftime("%Y%m%d"), adjust=adjust)
+    return _download(symbol, start, end, adjust, exchange, ak.stock_zh_a_hist, {"period": "daily"})
+
+
+def fetch_reference(symbol: str, start_date="20180101", end_date=None) -> pd.DataFrame:
+    """沪深 300 价格指数与后复权宽基基金单独路由，避免与 A 股代码混淆。"""
+    start, end = _parse_date(start_date), _cutoff(end_date)
+    if start > end:
+        raise ValueError("起始日不能晚于收盘截止日")
+    if symbol == INDEX:
+        return _download(symbol, start, end, "", "sh", ak.stock_zh_index_daily_em,
+                         {"symbol": "sh" + symbol})
+    if symbol not in ETFS:
+        raise ValueError("未配置的参考品种")
+    exchange = "sz" if symbol.startswith("15") else "sh"
+    return _download(symbol, start, end, "hfq", exchange, ak.fund_etf_hist_em, {"period": "daily"})
+
+
+def _download(symbol, start, end, adjust, exchange, backup, options):
+    dates = dict(start_date=start.strftime("%Y%m%d"), end_date=end.strftime("%Y%m%d"))
+    fallback = {"symbol": symbol, **options}
+    if "period" in fallback:
+        fallback["adjust"] = adjust
     # 窄区间本身凑不齐训练样本，不能据此判定上游缺数。
     long_window = np.busday_count(start, end + timedelta(days=1)) >= _MIN_HISTORY
     candidates = []
     failures = []
     for source, download, options in (
-        ("腾讯证券", ak.stock_zh_a_hist_tx, {"symbol": exchange + symbol}),
-        ("东方财富", ak.stock_zh_a_hist, {"symbol": symbol, "period": "daily"}),
+        ("腾讯证券", ak.stock_zh_a_hist_tx, {"symbol": exchange + symbol, "adjust": adjust}),
+        ("东方财富", backup, fallback),
     ):
         try:
-            raw = download(**options, **params)
+            raw = download(**options, **dates)
         except Exception as exc:
             # 两个上游可能返回不同的网络异常或解析异常，避免把请求内容暴露到前端。
             failures.append(f"{source}请求失败（{type(exc).__name__}）")
@@ -159,10 +182,14 @@ def fetch_quotes(symbol: str, history: pd.DataFrame) -> pd.DataFrame:
 def demo_history(symbol: str, end_date: str | None = None) -> pd.DataFrame:
     """纯离线的工作日模拟行情。固定种子和起点，改变截止日不会改写过去。"""
     validate_symbol(symbol)
+    return _simulated(int(symbol), end_date)
+
+
+def _simulated(seed, end_date):
     days = pd.bdate_range("1988-01-01", _cutoff(end_date))
     if len(days) < 300:
         raise ValueError("演示区间过早，请选择 1990 年以后的日期")
-    rng = np.random.default_rng(int(symbol))
+    rng = np.random.default_rng(seed)
     base = rng.uniform(8, 95)
     shock, gap, top, bottom, activity = rng.normal(size=(len(days), 5)).T
     walk = pd.Series(shock * 0.016).cumsum()
@@ -179,3 +206,24 @@ def demo_history(symbol: str, end_date: str | None = None) -> pd.DataFrame:
     bars.attrs["source"] = "离线演示"
     bars.attrs["stale"] = False
     return bars
+
+
+def load_context(end: str, mode: str) -> pd.DataFrame:
+    """同一截止日只需一组参考数据。失败品种不补模拟值，保留其余行情。"""
+    if mode not in ("demo", "live"):
+        raise ValueError("请选择真实行情或离线演示")
+    _cutoff(end)
+    feeds, issues = {}, []
+    for code in (INDEX, *ETFS):
+        try:
+            bars = (_simulated(1_000_000 + int(code), end) if mode == "demo"
+                    else fetch_reference(code, end_date=end))
+        except (ValueError, RuntimeError):
+            issues.append(f"{code} 参考行情不可用")
+            continue
+        feeds[code] = bars
+        if bars.attrs.get("stale"):
+            issues.append(f"{code} 参考行情滞后，截至 {bars.date.iloc[-1].date()}")
+    context = context_frame(feeds)
+    context.attrs["issues"] = issues
+    return context
