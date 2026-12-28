@@ -1,0 +1,1648 @@
+{
+  "key": "37436148f7e9b2358d66ab1fadf301645070f907811b4cc52738a93e1f571fb7",
+  "choices": {
+    "legacy": "base",
+    "market@35": "base",
+    "full@35": "base"
+  },
+  "coverage": {
+    "symbols": 200,
+    "scores": 144902,
+    "least": 198,
+    "most": 200,
+    "halted": 98,
+    "risk_warning": 0
+  },
+  "stages": {
+    "selection": {
+      "first": "2024-01-02",
+      "last": "2025-12-31",
+      "benchmark": {
+        "net_return": 0.3494000483808446,
+        "day_win": 0.5237113402061856,
+        "max_drawdown": 0.1566363572284486
+      },
+      "models": {
+        "legacy": {
+          "base": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1204228.37,
+            "net_return": 0.20422837000000005,
+            "max_drawdown": 0.23103556999999997,
+            "day_win": 0.4948453608247423,
+            "trades": 1444,
+            "trade_win": 0.4743767313019391,
+            "mean_trade": 0.0012657500859659023,
+            "avg_exposure": 0.43642952191392076,
+            "open_count": 3,
+            "buy_rejected": 8,
+            "sell_deferred": 4,
+            "adjustments": 5,
+            "fees": 200304.77,
+            "commission": 98178.55,
+            "stamp": 98199.09,
+            "transfer": 3927.13,
+            "slippage": 196356.05,
+            "reasons": {
+              "lot_size": 5,
+              "limit_down": 4,
+              "limit_up": 3
+            }
+          },
+          "moderate": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1122133.51,
+            "net_return": 0.12213351000000006,
+            "max_drawdown": 0.17837156697601808,
+            "day_win": 0.4927835051546392,
+            "trades": 1441,
+            "trade_win": 0.4753643303261624,
+            "mean_trade": 0.0013315414585125277,
+            "avg_exposure": 0.3005750323833305,
+            "open_count": 3,
+            "buy_rejected": 11,
+            "sell_deferred": 4,
+            "adjustments": 5,
+            "fees": 143895.03,
+            "commission": 70525.09,
+            "stamp": 70548.72,
+            "transfer": 2821.22,
+            "slippage": 141049.24,
+            "reasons": {
+              "lot_size": 8,
+              "limit_down": 4,
+              "limit_up": 3
+            }
+          },
+          "cautious": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1099380.49,
+            "net_return": 0.09938048999999993,
+            "max_drawdown": 0.1794006464015705,
+            "day_win": 0.32783505154639175,
+            "trades": 943,
+            "trade_win": 0.4687168610816543,
+            "mean_trade": 0.0007239315573062243,
+            "avg_exposure": 0.25470575100685394,
+            "open_count": 3,
+            "buy_rejected": 5,
+            "sell_deferred": 3,
+            "adjustments": 4,
+            "fees": 123427.77,
+            "commission": 60490.31,
+            "stamp": 60517.73,
+            "transfer": 2419.73,
+            "slippage": 120979.91,
+            "reasons": {
+              "limit_up": 3,
+              "limit_down": 3,
+              "lot_size": 2
+            }
+          },
+          "zero": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1826450.33,
+            "net_return": 0.8264503300000001,
+            "max_drawdown": 0.19843350999999998,
+            "day_win": 0.5422680412371134,
+            "trades": 1448,
+            "trade_win": 0.505524861878453,
+            "mean_trade": 0.0032423593737493203,
+            "avg_exposure": 0.4385757362909471,
+            "open_count": 3,
+            "buy_rejected": 4,
+            "sell_deferred": 4,
+            "adjustments": 5,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_down": 4,
+              "limit_up": 3,
+              "lot_size": 1
+            }
+          },
+          "stress": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 788657.99,
+            "net_return": -0.21134200999999997,
+            "max_drawdown": 0.35145031000000004,
+            "day_win": 0.4515463917525773,
+            "trades": 1441,
+            "trade_win": 0.4399722414989591,
+            "mean_trade": -0.0007478836490795007,
+            "avg_exposure": 0.4335649134970487,
+            "open_count": 3,
+            "buy_rejected": 11,
+            "sell_deferred": 4,
+            "adjustments": 5,
+            "fees": 160590.77,
+            "commission": 78710.83,
+            "stamp": 78731.56,
+            "transfer": 3148.38,
+            "slippage": 472257.51,
+            "reasons": {
+              "lot_size": 8,
+              "limit_down": 4,
+              "limit_up": 3
+            }
+          }
+        },
+        "market@35": {
+          "base": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1462731.85,
+            "net_return": 0.46273185000000017,
+            "max_drawdown": 0.21734354457342897,
+            "day_win": 0.5175257731958763,
+            "trades": 1450,
+            "trade_win": 0.4896551724137931,
+            "mean_trade": 0.0022527936802908483,
+            "avg_exposure": 0.43645973382653,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 3,
+            "adjustments": 7,
+            "fees": 239104.79,
+            "commission": 117176.09,
+            "stamp": 117241.42,
+            "transfer": 4687.28,
+            "slippage": 234350.63,
+            "reasons": {
+              "limit_down": 3,
+              "limit_up": 2
+            }
+          },
+          "moderate": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1315526.49,
+            "net_return": 0.3155264899999999,
+            "max_drawdown": 0.15873938793124442,
+            "day_win": 0.5175257731958763,
+            "trades": 1447,
+            "trade_win": 0.48997926744989634,
+            "mean_trade": 0.002269305234469096,
+            "avg_exposure": 0.29993432458069447,
+            "open_count": 3,
+            "buy_rejected": 5,
+            "sell_deferred": 3,
+            "adjustments": 7,
+            "fees": 158989.18,
+            "commission": 77906.98,
+            "stamp": 77965.98,
+            "transfer": 3116.22,
+            "slippage": 155812.89,
+            "reasons": {
+              "lot_size": 3,
+              "limit_down": 3,
+              "limit_up": 2
+            }
+          },
+          "cautious": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1260495.44,
+            "net_return": 0.2604954399999999,
+            "max_drawdown": 0.1595788589303997,
+            "day_win": 0.3422680412371134,
+            "trades": 946,
+            "trade_win": 0.48414376321353064,
+            "mean_trade": 0.001710156625518465,
+            "avg_exposure": 0.2542070077370043,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 3,
+            "adjustments": 6,
+            "fees": 132734.1,
+            "commission": 65036.78,
+            "stamp": 65095.91,
+            "transfer": 2601.41,
+            "slippage": 130073.25,
+            "reasons": {
+              "limit_down": 3,
+              "limit_up": 2
+            }
+          },
+          "zero": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 2270590.67,
+            "net_return": 1.2705906699999998,
+            "max_drawdown": 0.13192839657791644,
+            "day_win": 0.5381443298969072,
+            "trades": 1450,
+            "trade_win": 0.5179310344827586,
+            "mean_trade": 0.004279916650284699,
+            "avg_exposure": 0.43772795837097805,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 3,
+            "adjustments": 7,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_down": 3,
+              "limit_up": 2
+            }
+          },
+          "stress": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 968453.89,
+            "net_return": -0.03154610999999996,
+            "max_drawdown": 0.3198375370926061,
+            "day_win": 0.4845360824742268,
+            "trades": 1450,
+            "trade_win": 0.45379310344827584,
+            "mean_trade": 0.0002497838115112559,
+            "avg_exposure": 0.43427297921716257,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 3,
+            "adjustments": 7,
+            "fees": 191788.51,
+            "commission": 93979.84,
+            "stamp": 94049.46,
+            "transfer": 3759.21,
+            "slippage": 563872.09,
+            "reasons": {
+              "limit_down": 3,
+              "limit_up": 2
+            }
+          }
+        },
+        "full@35": {
+          "base": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1503153.84,
+            "net_return": 0.5031538400000002,
+            "max_drawdown": 0.28731456483325046,
+            "day_win": 0.49072164948453606,
+            "trades": 1450,
+            "trade_win": 0.49379310344827587,
+            "mean_trade": 0.002330196708608816,
+            "avg_exposure": 0.4347241100945991,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 1,
+            "adjustments": 4,
+            "fees": 232485.27,
+            "commission": 113929.21,
+            "stamp": 113998.77,
+            "transfer": 4557.29,
+            "slippage": 227856.98,
+            "reasons": {
+              "limit_up": 2,
+              "limit_down": 1
+            }
+          },
+          "moderate": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1283429.81,
+            "net_return": 0.2834298100000001,
+            "max_drawdown": 0.20755269794972409,
+            "day_win": 0.49072164948453606,
+            "trades": 1444,
+            "trade_win": 0.4951523545706371,
+            "mean_trade": 0.002421161245520804,
+            "avg_exposure": 0.29763530129946086,
+            "open_count": 3,
+            "buy_rejected": 8,
+            "sell_deferred": 1,
+            "adjustments": 4,
+            "fees": 150035.35,
+            "commission": 73522.68,
+            "stamp": 73571.79,
+            "transfer": 2940.88,
+            "slippage": 147043.48,
+            "reasons": {
+              "lot_size": 6,
+              "limit_up": 2,
+              "limit_down": 1
+            }
+          },
+          "cautious": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 1217813.67,
+            "net_return": 0.21781366999999996,
+            "max_drawdown": 0.18049627994420614,
+            "day_win": 0.31752577319587627,
+            "trades": 946,
+            "trade_win": 0.48414376321353064,
+            "mean_trade": 0.001282153163593887,
+            "avg_exposure": 0.252474641359914,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 1,
+            "adjustments": 3,
+            "fees": 125079.03,
+            "commission": 61290.35,
+            "stamp": 61337.01,
+            "transfer": 2451.67,
+            "slippage": 122580.1,
+            "reasons": {
+              "limit_up": 2,
+              "limit_down": 1
+            }
+          },
+          "zero": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 2316902.88,
+            "net_return": 1.3169028799999998,
+            "max_drawdown": 0.20691175879299184,
+            "day_win": 0.5195876288659794,
+            "trades": 1450,
+            "trade_win": 0.5158620689655172,
+            "mean_trade": 0.00435747519934766,
+            "avg_exposure": 0.4360994431861114,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 1,
+            "adjustments": 4,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_up": 2,
+              "limit_down": 1
+            }
+          },
+          "stress": {
+            "days": 485,
+            "initial": 1000000.0,
+            "final": 981129.38,
+            "net_return": -0.01887061999999995,
+            "max_drawdown": 0.3608278887153077,
+            "day_win": 0.4577319587628866,
+            "trades": 1450,
+            "trade_win": 0.4572413793103448,
+            "mean_trade": 0.00032702963565477307,
+            "avg_exposure": 0.4321897823211138,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 1,
+            "adjustments": 4,
+            "fees": 185349.41,
+            "commission": 90824.88,
+            "stamp": 90891.37,
+            "transfer": 3633.16,
+            "slippage": 544943.62,
+            "reasons": {
+              "limit_up": 2,
+              "limit_down": 1
+            }
+          }
+        }
+      },
+      "paired": {
+        "market@35 minus legacy": {
+          "mean_bp": 4.147878,
+          "interval_bp": [
+            -5.306401,
+            13.935224
+          ]
+        },
+        "full@35 minus legacy": {
+          "mean_bp": 4.704721,
+          "interval_bp": [
+            -5.857418,
+            15.296946
+          ]
+        },
+        "market@35 minus full@35": {
+          "mean_bp": -0.556843,
+          "interval_bp": [
+            -6.152752,
+            5.131572
+          ]
+        }
+      },
+      "by_state": {
+        "legacy": {
+          "偏熊": {
+            "trades": 501,
+            "win": 0.48502994011976047,
+            "avg": 0.002285561094234072,
+            "pnl": 115963.88
+          },
+          "偏牛": {
+            "trades": 754,
+            "win": 0.473474801061008,
+            "avg": 0.0017758805349935578,
+            "pnl": 157740.03
+          },
+          "震荡": {
+            "trades": 189,
+            "win": 0.4497354497354497,
+            "avg": -0.0034726820500616375,
+            "pnl": -66407.04
+          }
+        },
+        "market@35": {
+          "偏熊": {
+            "trades": 504,
+            "win": 0.5,
+            "avg": 0.0032713046688842805,
+            "pnl": 218788.86
+          },
+          "偏牛": {
+            "trades": 757,
+            "win": 0.4953764861294584,
+            "avg": 0.00309273203443009,
+            "pnl": 340227.27
+          },
+          "震荡": {
+            "trades": 189,
+            "win": 0.43915343915343913,
+            "avg": -0.003827433157457806,
+            "pnl": -104841.61
+          }
+        },
+        "full@35": {
+          "偏熊": {
+            "trades": 504,
+            "win": 0.5119047619047619,
+            "avg": 0.004297344193155465,
+            "pnl": 287769.26
+          },
+          "偏牛": {
+            "trades": 757,
+            "win": 0.4966974900924703,
+            "avg": 0.0030040143395228688,
+            "pnl": 345597.75
+          },
+          "震荡": {
+            "trades": 189,
+            "win": 0.43386243386243384,
+            "avg": -0.005614365613155467,
+            "pnl": -142958.97
+          }
+        }
+      },
+      "legs": {
+        "legacy": {
+          "n": 1444,
+          "missed_gap": -0.0006134962831937629,
+          "intraday": 0.002098878218438714,
+          "rest": 0.0011740648705628888,
+          "gross": 0.0032908749454231994,
+          "net": 0.0012657500859659023
+        },
+        "market@35": {
+          "n": 1450,
+          "missed_gap": -0.00027656135077768146,
+          "intraday": 0.002106824139110982,
+          "rest": 0.0021434965342035975,
+          "gross": 0.004279916643568221,
+          "net": 0.0022527936802908483
+        },
+        "full@35": {
+          "n": 1450,
+          "missed_gap": -0.00032235390418332597,
+          "intraday": 0.0020575024084025797,
+          "rest": 0.0022694471700381623,
+          "gross": 0.00435747521052582,
+          "net": 0.002330196708608816
+        }
+      },
+      "annual": {
+        "legacy": {
+          "2024": {
+            "net_return": -0.10974643999999989,
+            "day_win": 0.4462809917355372,
+            "max_drawdown": 0.23103556999999997
+          },
+          "2025": {
+            "net_return": 0.3526802071984976,
+            "day_win": 0.5432098765432098,
+            "max_drawdown": 0.09661689041326016
+          }
+        },
+        "market@35": {
+          "2024": {
+            "net_return": 0.06991495000000003,
+            "day_win": 0.48760330578512395,
+            "max_drawdown": 0.21734354457342897
+          },
+          "2025": {
+            "net_return": 0.3671477812325177,
+            "day_win": 0.5473251028806584,
+            "max_drawdown": 0.11376929446217199
+          }
+        },
+        "full@35": {
+          "2024": {
+            "net_return": -0.03314096,
+            "day_win": 0.45454545454545453,
+            "max_drawdown": 0.28731456483325046
+          },
+          "2025": {
+            "net_return": 0.5546773395220053,
+            "day_win": 0.5267489711934157,
+            "max_drawdown": 0.08167428544862365
+          }
+        }
+      }
+    },
+    "validation": {
+      "first": "2026-01-05",
+      "last": "2026-12-28",
+      "benchmark": {
+        "net_return": -0.1576651101310167,
+        "day_win": 0.47280334728033474,
+        "max_drawdown": 0.22954506824569243
+      },
+      "models": {
+        "legacy": {
+          "base": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 610385.83,
+            "net_return": -0.3896141700000001,
+            "max_drawdown": 0.46453582811795124,
+            "day_win": 0.4225941422594142,
+            "trades": 714,
+            "trade_win": 0.43137254901960786,
+            "mean_trade": -0.004965820307994139,
+            "avg_exposure": 0.43315300368602144,
+            "open_count": 3,
+            "buy_rejected": 0,
+            "sell_deferred": 5,
+            "adjustments": 8,
+            "fees": 83323.44,
+            "commission": 40903.93,
+            "stamp": 40783.14,
+            "transfer": 1636.37,
+            "slippage": 81807.26,
+            "reasons": {
+              "limit_down": 5
+            }
+          },
+          "moderate": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 751636.52,
+            "net_return": -0.24836347999999997,
+            "max_drawdown": 0.31292620833986207,
+            "day_win": 0.4560669456066946,
+            "trades": 683,
+            "trade_win": 0.43484626647144947,
+            "mean_trade": -0.004647879519786172,
+            "avg_exposure": 0.24041343624984968,
+            "open_count": 3,
+            "buy_rejected": 31,
+            "sell_deferred": 5,
+            "adjustments": 8,
+            "fees": 51945.83,
+            "commission": 25502.22,
+            "stamp": 25424.53,
+            "transfer": 1019.08,
+            "slippage": 50954.26,
+            "reasons": {
+              "lot_size": 31,
+              "limit_down": 5
+            }
+          },
+          "cautious": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 787197.09,
+            "net_return": -0.21280291000000007,
+            "max_drawdown": 0.2703329942976944,
+            "day_win": 0.200836820083682,
+            "trades": 321,
+            "trade_win": 0.4236760124610592,
+            "mean_trade": -0.005975053985052218,
+            "avg_exposure": 0.18425674791830093,
+            "open_count": 0,
+            "buy_rejected": 0,
+            "sell_deferred": 2,
+            "adjustments": 7,
+            "fees": 41616.26,
+            "commission": 20416.2,
+            "stamp": 20383.34,
+            "transfer": 816.72,
+            "slippage": 40831.98,
+            "reasons": {
+              "limit_down": 2
+            }
+          },
+          "zero": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 736411.92,
+            "net_return": -0.26358808,
+            "max_drawdown": 0.37674028277280613,
+            "day_win": 0.4560669456066946,
+            "trades": 714,
+            "trade_win": 0.453781512605042,
+            "mean_trade": -0.0029532912213695597,
+            "avg_exposure": 0.43376969732309817,
+            "open_count": 3,
+            "buy_rejected": 0,
+            "sell_deferred": 5,
+            "adjustments": 8,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_down": 5
+            }
+          },
+          "stress": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 504947.75,
+            "net_return": -0.49505224999999997,
+            "max_drawdown": 0.541308171321887,
+            "day_win": 0.40585774058577406,
+            "trades": 714,
+            "trade_win": 0.40756302521008403,
+            "mean_trade": -0.006954396611743024,
+            "avg_exposure": 0.43174970154816134,
+            "open_count": 3,
+            "buy_rejected": 0,
+            "sell_deferred": 5,
+            "adjustments": 8,
+            "fees": 76343.94,
+            "commission": 37473.43,
+            "stamp": 37371.62,
+            "transfer": 1498.89,
+            "slippage": 224838.0,
+            "reasons": {
+              "limit_down": 5
+            }
+          }
+        },
+        "market@35": {
+          "base": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 726340.32,
+            "net_return": -0.27365968000000007,
+            "max_drawdown": 0.40194122868712767,
+            "day_win": 0.4602510460251046,
+            "trades": 713,
+            "trade_win": 0.4586255259467041,
+            "mean_trade": -0.0025919493605664414,
+            "avg_exposure": 0.42682541555451176,
+            "open_count": 3,
+            "buy_rejected": 1,
+            "sell_deferred": 5,
+            "adjustments": 4,
+            "fees": 95401.78,
+            "commission": 46814.08,
+            "stamp": 46714.98,
+            "transfer": 1872.72,
+            "slippage": 93627.17,
+            "reasons": {
+              "limit_down": 5,
+              "limit_up": 1
+            }
+          },
+          "moderate": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 830174.7,
+            "net_return": -0.16982530000000007,
+            "max_drawdown": 0.23833461987309335,
+            "day_win": 0.47280334728033474,
+            "trades": 665,
+            "trade_win": 0.46466165413533833,
+            "mean_trade": -0.0020534519464848085,
+            "avg_exposure": 0.23315054205457222,
+            "open_count": 3,
+            "buy_rejected": 49,
+            "sell_deferred": 5,
+            "adjustments": 4,
+            "fees": 54366.58,
+            "commission": 26679.99,
+            "stamp": 26620.22,
+            "transfer": 1066.37,
+            "slippage": 53309.77,
+            "reasons": {
+              "lot_size": 48,
+              "limit_down": 5,
+              "limit_up": 1
+            }
+          },
+          "cautious": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 847256.09,
+            "net_return": -0.15274390999999998,
+            "max_drawdown": 0.2133738193027166,
+            "day_win": 0.20920502092050208,
+            "trades": 320,
+            "trade_win": 0.46875,
+            "mean_trade": -0.0031731471295624717,
+            "avg_exposure": 0.1795749652365579,
+            "open_count": 0,
+            "buy_rejected": 1,
+            "sell_deferred": 4,
+            "adjustments": 4,
+            "fees": 42970.28,
+            "commission": 21072.27,
+            "stamp": 21055.08,
+            "transfer": 842.93,
+            "slippage": 42143.95,
+            "reasons": {
+              "limit_down": 4,
+              "limit_up": 1
+            }
+          },
+          "zero": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 897404.2,
+            "net_return": -0.10259580000000001,
+            "max_drawdown": 0.3395551434881764,
+            "day_win": 0.48535564853556484,
+            "trades": 713,
+            "trade_win": 0.4796633941093969,
+            "mean_trade": -0.0005746190697939026,
+            "avg_exposure": 0.4278329486245723,
+            "open_count": 3,
+            "buy_rejected": 1,
+            "sell_deferred": 5,
+            "adjustments": 4,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_down": 5,
+              "limit_up": 1
+            }
+          },
+          "stress": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 604298.2,
+            "net_return": -0.3957018,
+            "max_drawdown": 0.4624551981343047,
+            "day_win": 0.4435146443514644,
+            "trades": 713,
+            "trade_win": 0.44039270687237025,
+            "mean_trade": -0.0045852710032814525,
+            "avg_exposure": 0.42486151408187317,
+            "open_count": 3,
+            "buy_rejected": 1,
+            "sell_deferred": 5,
+            "adjustments": 4,
+            "fees": 87445.36,
+            "commission": 42903.0,
+            "stamp": 42826.31,
+            "transfer": 1716.05,
+            "slippage": 257414.06,
+            "reasons": {
+              "limit_down": 5,
+              "limit_up": 1
+            }
+          }
+        },
+        "full@35": {
+          "base": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 669606.68,
+            "net_return": -0.33039332,
+            "max_drawdown": 0.3983082064197849,
+            "day_win": 0.4602510460251046,
+            "trades": 714,
+            "trade_win": 0.45938375350140054,
+            "mean_trade": -0.0036424858262903634,
+            "avg_exposure": 0.4249980343227091,
+            "open_count": 3,
+            "buy_rejected": 0,
+            "sell_deferred": 6,
+            "adjustments": 6,
+            "fees": 90812.74,
+            "commission": 44568.5,
+            "stamp": 44461.51,
+            "transfer": 1782.73,
+            "slippage": 89136.49,
+            "reasons": {
+              "limit_down": 6
+            }
+          },
+          "moderate": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 789917.32,
+            "net_return": -0.21008268000000008,
+            "max_drawdown": 0.2775840807334423,
+            "day_win": 0.46443514644351463,
+            "trades": 659,
+            "trade_win": 0.4658573596358118,
+            "mean_trade": -0.003445243521584347,
+            "avg_exposure": 0.2320207896090274,
+            "open_count": 3,
+            "buy_rejected": 55,
+            "sell_deferred": 6,
+            "adjustments": 6,
+            "fees": 52221.94,
+            "commission": 25634.48,
+            "stamp": 25563.04,
+            "transfer": 1024.42,
+            "slippage": 51214.04,
+            "reasons": {
+              "lot_size": 55,
+              "limit_down": 6
+            }
+          },
+          "cautious": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 819976.43,
+            "net_return": -0.1800235699999999,
+            "max_drawdown": 0.24937636323808432,
+            "day_win": 0.2301255230125523,
+            "trades": 321,
+            "trade_win": 0.4797507788161994,
+            "mean_trade": -0.0039981086986751145,
+            "avg_exposure": 0.179721987884469,
+            "open_count": 0,
+            "buy_rejected": 0,
+            "sell_deferred": 3,
+            "adjustments": 6,
+            "fees": 41770.83,
+            "commission": 20487.95,
+            "stamp": 20463.34,
+            "transfer": 819.54,
+            "slippage": 40975.38,
+            "reasons": {
+              "limit_down": 3
+            }
+          },
+          "zero": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 836559.33,
+            "net_return": -0.16344067000000007,
+            "max_drawdown": 0.27046771877111897,
+            "day_win": 0.4769874476987448,
+            "trades": 714,
+            "trade_win": 0.48179271708683474,
+            "mean_trade": -0.00162728366808609,
+            "avg_exposure": 0.42709584436683956,
+            "open_count": 3,
+            "buy_rejected": 0,
+            "sell_deferred": 6,
+            "adjustments": 6,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_down": 6
+            }
+          },
+          "stress": {
+            "days": 239,
+            "initial": 1000000.0,
+            "final": 555191.77,
+            "net_return": -0.44480823,
+            "max_drawdown": 0.48543449313572196,
+            "day_win": 0.42677824267782427,
+            "trades": 714,
+            "trade_win": 0.43977591036414565,
+            "mean_trade": -0.005633712186034016,
+            "avg_exposure": 0.42407859619923033,
+            "open_count": 3,
+            "buy_rejected": 0,
+            "sell_deferred": 6,
+            "adjustments": 6,
+            "fees": 83056.03,
+            "commission": 40756.21,
+            "stamp": 40669.58,
+            "transfer": 1630.24,
+            "slippage": 244533.95,
+            "reasons": {
+              "limit_down": 6
+            }
+          }
+        }
+      },
+      "paired": {
+        "market@35 minus legacy": {
+          "mean_bp": 7.467368,
+          "interval_bp": [
+            -9.966719,
+            25.132806
+          ]
+        },
+        "full@35 minus legacy": {
+          "mean_bp": 4.149351,
+          "interval_bp": [
+            -9.823219,
+            17.101156
+          ]
+        },
+        "market@35 minus full@35": {
+          "mean_bp": 3.318017,
+          "interval_bp": [
+            -6.65935,
+            13.262522
+          ]
+        }
+      },
+      "by_state": {
+        "legacy": {
+          "偏熊": {
+            "trades": 393,
+            "win": 0.43765903307888043,
+            "avg": -0.004141485601460969,
+            "pnl": -165474.32
+          },
+          "偏牛": {
+            "trades": 282,
+            "win": 0.41134751773049644,
+            "avg": -0.0051729366465351565,
+            "pnl": -179770.28
+          },
+          "震荡": {
+            "trades": 39,
+            "win": 0.5128205128205128,
+            "avg": -0.01177496728745488,
+            "pnl": -46245.58
+          }
+        },
+        "market@35": {
+          "偏熊": {
+            "trades": 393,
+            "win": 0.45038167938931295,
+            "avg": -0.0021187120990041265,
+            "pnl": -105668.14
+          },
+          "偏牛": {
+            "trades": 281,
+            "win": 0.47330960854092524,
+            "avg": -0.0031368710577287773,
+            "pnl": -160018.56
+          },
+          "震荡": {
+            "trades": 39,
+            "win": 0.4358974358974359,
+            "avg": -0.0034344941526529417,
+            "pnl": -10822.66
+          }
+        },
+        "full@35": {
+          "偏熊": {
+            "trades": 393,
+            "win": 0.44274809160305345,
+            "avg": -0.0033520212982436665,
+            "pnl": -151629.87
+          },
+          "偏牛": {
+            "trades": 282,
+            "win": 0.48226950354609927,
+            "avg": -0.004476274694802109,
+            "pnl": -184678.77
+          },
+          "震荡": {
+            "trades": 39,
+            "win": 0.46153846153846156,
+            "avg": -0.0005405396365990692,
+            "pnl": 3490.44
+          }
+        }
+      },
+      "legs": {
+        "legacy": {
+          "n": 714,
+          "missed_gap": -0.0009272522842605655,
+          "intraday": -0.0002577064483719607,
+          "rest": -0.0026227836895601907,
+          "gross": -0.002953291278368331,
+          "net": -0.004965820307994138
+        },
+        "market@35": {
+          "n": 713,
+          "missed_gap": -0.0021736109422012635,
+          "intraday": 0.000516215021406473,
+          "rest": -0.001078619494146551,
+          "gross": -0.0005746190093717173,
+          "net": -0.0025919493605664414
+        },
+        "full@35": {
+          "n": 714,
+          "missed_gap": -0.0024563159532240302,
+          "intraday": -0.0005051469918111973,
+          "rest": -0.001037130835069128,
+          "gross": -0.0016272836595134044,
+          "net": -0.003642485826290364
+        }
+      },
+      "annual": {
+        "legacy": {
+          "2026": {
+            "net_return": -0.3896141700000001,
+            "day_win": 0.4225941422594142,
+            "max_drawdown": 0.46453582811795124
+          }
+        },
+        "market@35": {
+          "2026": {
+            "net_return": -0.27365968000000007,
+            "day_win": 0.4602510460251046,
+            "max_drawdown": 0.40194122868712767
+          }
+        },
+        "full@35": {
+          "2026": {
+            "net_return": -0.33039332,
+            "day_win": 0.4602510460251046,
+            "max_drawdown": 0.3983082064197849
+          }
+        }
+      }
+    },
+    "continuous": {
+      "first": "2024-01-02",
+      "last": "2026-12-28",
+      "benchmark": {
+        "net_return": 0.1366467411420793,
+        "day_win": 0.5069060773480663,
+        "max_drawdown": 0.22954506824569243
+      },
+      "models": {
+        "legacy": {
+          "base": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 720076.35,
+            "net_return": -0.27992364999999997,
+            "max_drawdown": 0.47974251962277903,
+            "day_win": 0.47099447513812154,
+            "trades": 2161,
+            "trade_win": 0.45997223507635354,
+            "mean_trade": -0.0007877748580181165,
+            "avg_exposure": 0.43601553276198735,
+            "open_count": 3,
+            "buy_rejected": 8,
+            "sell_deferred": 9,
+            "adjustments": 13,
+            "fees": 300931.35,
+            "commission": 147514.97,
+            "stamp": 147515.91,
+            "transfer": 5900.47,
+            "slippage": 295028.07,
+            "reasons": {
+              "limit_down": 9,
+              "lot_size": 5,
+              "limit_up": 3
+            }
+          },
+          "moderate": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 846794.84,
+            "net_return": -0.15320516000000006,
+            "max_drawdown": 0.3143593079235346,
+            "day_win": 0.47513812154696133,
+            "trades": 2128,
+            "trade_win": 0.4619360902255639,
+            "mean_trade": -0.0005885671155116283,
+            "avg_exposure": 0.2809416212731066,
+            "open_count": 3,
+            "buy_rejected": 41,
+            "sell_deferred": 9,
+            "adjustments": 13,
+            "fees": 202984.12,
+            "commission": 99490.42,
+            "stamp": 99514.55,
+            "transfer": 3979.15,
+            "slippage": 198942.53,
+            "reasons": {
+              "lot_size": 38,
+              "limit_down": 9,
+              "limit_up": 3
+            }
+          },
+          "cautious": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 864068.47,
+            "net_return": -0.13593153000000002,
+            "max_drawdown": 0.27443858487135053,
+            "day_win": 0.28314917127071826,
+            "trades": 1267,
+            "trade_win": 0.4569850039463299,
+            "mean_trade": -0.0009627925142937739,
+            "avg_exposure": 0.23165097426906428,
+            "open_count": 0,
+            "buy_rejected": 5,
+            "sell_deferred": 5,
+            "adjustments": 11,
+            "fees": 169756.44,
+            "commission": 83189.6,
+            "stamp": 83239.15,
+            "transfer": 3327.69,
+            "slippage": 166378.3,
+            "reasons": {
+              "limit_down": 5,
+              "limit_up": 3,
+              "lot_size": 2
+            }
+          },
+          "zero": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 1351429.26,
+            "net_return": 0.35142925999999997,
+            "max_drawdown": 0.37730214567365683,
+            "day_win": 0.5138121546961326,
+            "trades": 2165,
+            "trade_win": 0.4882217090069284,
+            "mean_trade": 0.0012045493121231262,
+            "avg_exposure": 0.43880475257726187,
+            "open_count": 3,
+            "buy_rejected": 4,
+            "sell_deferred": 9,
+            "adjustments": 13,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_down": 9,
+              "limit_up": 3,
+              "lot_size": 1
+            }
+          },
+          "stress": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 397063.38,
+            "net_return": -0.6029366199999999,
+            "max_drawdown": 0.61689813,
+            "day_win": 0.43370165745856354,
+            "trades": 2158,
+            "trade_win": 0.42910101946246526,
+            "mean_trade": -0.002795973465165986,
+            "avg_exposure": 0.4313274768864405,
+            "open_count": 3,
+            "buy_rejected": 11,
+            "sell_deferred": 9,
+            "adjustments": 13,
+            "fees": 220162.56,
+            "commission": 107910.74,
+            "stamp": 107935.41,
+            "transfer": 4316.41,
+            "slippage": 647454.4,
+            "reasons": {
+              "limit_down": 9,
+              "lot_size": 8,
+              "limit_up": 3
+            }
+          }
+        },
+        "market@35": {
+          "base": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 1081865.23,
+            "net_return": 0.08186523000000001,
+            "max_drawdown": 0.40179817516634675,
+            "day_win": 0.4986187845303867,
+            "trades": 2166,
+            "trade_win": 0.47968605724838415,
+            "mean_trade": 0.0006821448505441443,
+            "avg_exposure": 0.4354875888714732,
+            "open_count": 3,
+            "buy_rejected": 3,
+            "sell_deferred": 8,
+            "adjustments": 11,
+            "fees": 383354.23,
+            "commission": 187872.84,
+            "stamp": 187965.9,
+            "transfer": 7515.49,
+            "slippage": 375743.6,
+            "reasons": {
+              "limit_down": 8,
+              "limit_up": 3
+            }
+          },
+          "moderate": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 1103525.98,
+            "net_return": 0.1035259799999999,
+            "max_drawdown": 0.2351871687529321,
+            "day_win": 0.5,
+            "trades": 2124,
+            "trade_win": 0.480225988700565,
+            "mean_trade": 0.0006455311167514685,
+            "avg_exposure": 0.2790346555301327,
+            "open_count": 3,
+            "buy_rejected": 45,
+            "sell_deferred": 8,
+            "adjustments": 11,
+            "fees": 232553.96,
+            "commission": 113943.53,
+            "stamp": 114052.74,
+            "transfer": 4557.69,
+            "slippage": 227878.86,
+            "reasons": {
+              "lot_size": 42,
+              "limit_down": 8,
+              "limit_up": 3
+            }
+          },
+          "cautious": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 1088274.6,
+            "net_return": 0.08827460000000009,
+            "max_drawdown": 0.19878668696222979,
+            "day_win": 0.3011049723756906,
+            "trades": 1269,
+            "trade_win": 0.4806934594168637,
+            "mean_trade": 0.0005212219654418019,
+            "avg_exposure": 0.2299984290082858,
+            "open_count": 0,
+            "buy_rejected": 3,
+            "sell_deferred": 7,
+            "adjustments": 10,
+            "fees": 187996.0,
+            "commission": 92098.68,
+            "stamp": 92213.41,
+            "transfer": 3683.91,
+            "slippage": 184196.6,
+            "reasons": {
+              "limit_down": 7,
+              "limit_up": 3
+            }
+          },
+          "zero": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 2063358.49,
+            "net_return": 1.0633584900000002,
+            "max_drawdown": 0.3461743032216227,
+            "day_win": 0.5207182320441989,
+            "trades": 2166,
+            "trade_win": 0.5055401662049861,
+            "mean_trade": 0.0027060903223812527,
+            "avg_exposure": 0.43758632988699686,
+            "open_count": 3,
+            "buy_rejected": 3,
+            "sell_deferred": 8,
+            "adjustments": 11,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_down": 8,
+              "limit_up": 3
+            }
+          },
+          "stress": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 582494.54,
+            "net_return": -0.41750546,
+            "max_drawdown": 0.49596798756433447,
+            "day_win": 0.47099447513812154,
+            "trades": 2166,
+            "trade_win": 0.44967682363804246,
+            "mean_trade": -0.0013177273387776642,
+            "avg_exposure": 0.431383749121727,
+            "open_count": 3,
+            "buy_rejected": 3,
+            "sell_deferred": 8,
+            "adjustments": 11,
+            "fees": 276568.85,
+            "commission": 135521.79,
+            "stamp": 135626.02,
+            "transfer": 5421.04,
+            "slippage": 813120.53,
+            "reasons": {
+              "limit_down": 8,
+              "limit_up": 3
+            }
+          }
+        },
+        "full@35": {
+          "base": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 994996.29,
+            "net_return": -0.0050037099999999946,
+            "max_drawdown": 0.4035900280686904,
+            "day_win": 0.47790055248618785,
+            "trades": 2167,
+            "trade_win": 0.4826949700046147,
+            "mean_trade": 0.0003786440754832702,
+            "avg_exposure": 0.4335791182283699,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 7,
+            "adjustments": 10,
+            "fees": 370484.04,
+            "commission": 181572.5,
+            "stamp": 181648.36,
+            "transfer": 7263.18,
+            "slippage": 363142.97,
+            "reasons": {
+              "limit_down": 7,
+              "limit_up": 2
+            }
+          },
+          "moderate": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 1021592.62,
+            "net_return": 0.021592620000000062,
+            "max_drawdown": 0.27192131727754265,
+            "day_win": 0.48066298342541436,
+            "trades": 2116,
+            "trade_win": 0.4839319470699433,
+            "mean_trade": 0.000327949228598694,
+            "avg_exposure": 0.27689727005276116,
+            "open_count": 3,
+            "buy_rejected": 53,
+            "sell_deferred": 7,
+            "adjustments": 10,
+            "fees": 218500.64,
+            "commission": 107070.65,
+            "stamp": 107147.41,
+            "transfer": 4282.58,
+            "slippage": 214119.44,
+            "reasons": {
+              "lot_size": 51,
+              "limit_down": 7,
+              "limit_up": 2
+            }
+          },
+          "cautious": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 1005592.54,
+            "net_return": 0.00559254000000009,
+            "max_drawdown": 0.24366823344548283,
+            "day_win": 0.2886740331491713,
+            "trades": 1270,
+            "trade_win": 0.48346456692913387,
+            "mean_trade": -2.2053457299035564e-05,
+            "avg_exposure": 0.22839759546466876,
+            "open_count": 0,
+            "buy_rejected": 2,
+            "sell_deferred": 4,
+            "adjustments": 9,
+            "fees": 176118.03,
+            "commission": 86289.28,
+            "stamp": 86377.14,
+            "transfer": 3451.61,
+            "slippage": 172577.47,
+            "reasons": {
+              "limit_down": 4,
+              "limit_up": 2
+            }
+          },
+          "zero": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 1887056.16,
+            "net_return": 0.88705616,
+            "max_drawdown": 0.2896020253969315,
+            "day_win": 0.5041436464088398,
+            "trades": 2167,
+            "trade_win": 0.5048454083987078,
+            "mean_trade": 0.0024019742261138797,
+            "avg_exposure": 0.43628765938313685,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 7,
+            "adjustments": 10,
+            "fees": 0.0,
+            "commission": 0.0,
+            "stamp": 0.0,
+            "transfer": 0.0,
+            "slippage": 0.0,
+            "reasons": {
+              "limit_down": 7,
+              "limit_up": 2
+            }
+          },
+          "stress": {
+            "days": 724,
+            "initial": 1000000.0,
+            "final": 543880.19,
+            "net_return": -0.45611981,
+            "max_drawdown": 0.5101360192378968,
+            "day_win": 0.4516574585635359,
+            "trades": 2167,
+            "trade_win": 0.4517766497461929,
+            "mean_trade": -0.001620623475797858,
+            "avg_exposure": 0.4298394888820776,
+            "open_count": 3,
+            "buy_rejected": 2,
+            "sell_deferred": 7,
+            "adjustments": 10,
+            "fees": 267175.43,
+            "commission": 130922.54,
+            "stamp": 131015.79,
+            "transfer": 5237.1,
+            "slippage": 785526.84,
+            "reasons": {
+              "limit_down": 7,
+              "limit_up": 2
+            }
+          }
+        }
+      },
+      "paired": {
+        "market@35 minus legacy": {
+          "mean_bp": 5.793967,
+          "interval_bp": [
+            -3.361967,
+            14.528229
+          ]
+        },
+        "full@35 minus legacy": {
+          "mean_bp": 4.667731,
+          "interval_bp": [
+            -3.85826,
+            13.103322
+          ]
+        },
+        "market@35 minus full@35": {
+          "mean_bp": 1.126236,
+          "interval_bp": [
+            -4.151602,
+            6.323971
+          ]
+        }
+      },
+      "by_state": {
+        "legacy": {
+          "偏熊": {
+            "trades": 894,
+            "win": 0.46420581655480986,
+            "avg": -0.0005397464144759917,
+            "pnl": -90948.54
+          },
+          "偏牛": {
+            "trades": 1036,
+            "win": 0.45656370656370654,
+            "avg": -0.00011558964502992375,
+            "pnl": -71638.88
+          },
+          "震荡": {
+            "trades": 231,
+            "win": 0.4588744588744589,
+            "avg": -0.004762325980019967,
+            "pnl": -119591.11
+          }
+        },
+        "market@35": {
+          "偏熊": {
+            "trades": 897,
+            "win": 0.4782608695652174,
+            "avg": 0.000909799278041951,
+            "pnl": 77310.04
+          },
+          "偏牛": {
+            "trades": 1038,
+            "win": 0.48940269749518306,
+            "avg": 0.0014062978793744983,
+            "pnl": 117897.91
+          },
+          "震荡": {
+            "trades": 231,
+            "win": 0.44155844155844154,
+            "avg": -0.003455850237730488,
+            "pnl": -117642.21
+          }
+        },
+        "full@35": {
+          "偏熊": {
+            "trades": 897,
+            "win": 0.4816053511705686,
+            "avg": 0.0009459538209227698,
+            "pnl": 61264.08
+          },
+          "偏牛": {
+            "trades": 1039,
+            "win": 0.49278152069297404,
+            "avg": 0.0009737550157421668,
+            "pnl": 63837.93
+          },
+          "震荡": {
+            "trades": 231,
+            "win": 0.44155844155844154,
+            "avg": -0.004500997087236318,
+            "pnl": -133935.34
+          }
+        }
+      },
+      "legs": {
+        "legacy": {
+          "n": 2161,
+          "missed_gap": -0.0007082797143428417,
+          "intraday": 0.0013098396881386458,
+          "rest": -6.422893224381461e-05,
+          "gross": 0.00123319587859793,
+          "net": -0.0007877748580181165
+        },
+        "market@35": {
+          "n": 2166,
+          "missed_gap": -0.0008779203788706829,
+          "intraday": 0.0015984862182346169,
+          "rest": 0.001092622031998409,
+          "gross": 0.002706090314483913,
+          "net": 0.0006821448505441443
+        },
+        "full@35": {
+          "n": 2167,
+          "missed_gap": -0.001004298111870771,
+          "intraday": 0.0012370654206041803,
+          "rest": 0.0011729409676423613,
+          "gross": 0.0024019742325558915,
+          "net": 0.0003786440754832703
+        }
+      },
+      "annual": {
+        "legacy": {
+          "2024": {
+            "net_return": -0.10974643999999989,
+            "day_win": 0.4462809917355372,
+            "max_drawdown": 0.23103556999999997
+          },
+          "2025": {
+            "net_return": 0.3526802071984976,
+            "day_win": 0.5432098765432098,
+            "max_drawdown": 0.09661689041326016
+          },
+          "2026": {
+            "net_return": -0.4020433599318044,
+            "day_win": 0.4225941422594142,
+            "max_drawdown": 0.47974251962277903
+          }
+        },
+        "market@35": {
+          "2024": {
+            "net_return": 0.06991495000000003,
+            "day_win": 0.48760330578512395,
+            "max_drawdown": 0.21734354457342897
+          },
+          "2025": {
+            "net_return": 0.3671477812325177,
+            "day_win": 0.5473251028806584,
+            "max_drawdown": 0.11376929446217199
+          },
+          "2026": {
+            "net_return": -0.26038034243938835,
+            "day_win": 0.4602510460251046,
+            "max_drawdown": 0.40179817516634675
+          }
+        },
+        "full@35": {
+          "2024": {
+            "net_return": -0.03314096,
+            "day_win": 0.45454545454545453,
+            "max_drawdown": 0.28731456483325046
+          },
+          "2025": {
+            "net_return": 0.5546773395220053,
+            "day_win": 0.5267489711934157,
+            "max_drawdown": 0.08167428544862365
+          },
+          "2026": {
+            "net_return": -0.3380609066600928,
+            "day_win": 0.45188284518828453,
+            "max_drawdown": 0.4035900280686904
+          }
+        }
+      }
+    }
+  }
+}
