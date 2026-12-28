@@ -11,7 +11,9 @@ import requests
 
 from research.feeds import AS_OF, checked, exchange_code, normalize_raw, write_table
 from research.rotation.universe import FIRST, ROOT, raw, raw_checked, read_pool, verified_listings
-from study_data import DOCS, fingerprint, write_json
+from research.rotation.reference import fallback
+from research.rotation.universe import price
+from study_data import DOCS, fingerprint, write_json, REFERENCES
 
 INPUTS = DOCS / "v6-input-map.csv"
 EVENTS = DOCS / "v6-risk-events.csv"
@@ -25,6 +27,34 @@ def providers():
     }:
         raise ValueError("股票与数据源映射异常")
     return table
+
+
+ADJUSTED_FALLBACK = ("000982", "600595", "600811")
+
+
+def split():
+    data = providers()
+    primary = data.symbol[data.provider == "BaoStock"].tolist()
+    adjusted = [s for s in data.symbol if s not in ADJUSTED_FALLBACK]
+    return primary, adjusted, frozenset(sorted(primary)[::9])
+
+
+def capture_sources(out, kind):
+    """按事先确定的供应商清单从空目录复跑，不依赖一次批量请求在哪里中断。"""
+    out.mkdir(exist_ok=True, parents=True)
+    core, adjusted, _ = split()
+    if kind == "core":
+        raw(out, core)
+    elif kind == "adjusted":
+        for s in (*REFERENCES, *adjusted):
+            cached = (out / "prices" / f"{s}.json").exists()
+            price(out, s)
+            if not cached:
+                time.sleep(0.5)
+        if any(not (out / "prices" / f"{s}.json").exists() for s in ADJUSTED_FALLBACK):
+            fallback(out, ADJUSTED_FALLBACK)
+    else:
+        raise ValueError("未知采集模式")
 
 
 def risk_events():
@@ -200,6 +230,7 @@ def build(out, gold=None, online=False):
 
     data = providers()
     events = risk_events()
+    _, _, overlap = split()
     calendar = references(out)[0].index
     listings = verified_listings(pd.read_csv(out / "basic.csv", dtype=str), data.symbol)
     summary = dict(
@@ -217,7 +248,7 @@ def build(out, gold=None, online=False):
             raise ValueError(f"{s} 上市区间与冻结记录不同")
         target = out / "baostock" / f"{s}.csv"
         primary = t.provider == "BaoStock"
-        if primary and not (out / "sohu" / f"{s}.json").exists():
+        if primary and s not in overlap:
             raw_checked(target)
             continue
         dates = calendar[(calendar >= t.ipo) & (calendar <= (t.out or AS_OF))]
@@ -258,9 +289,11 @@ if __name__ == "__main__":
     cli.add_argument("--gold", type=Path)
     cli.add_argument("--core", action="store_true", help="仅在有可用数据权限时采集映射中的原始 BaoStock 部分")
     cli.add_argument("--online", action="store_true", help="下载缺失的补充日线")
+    cli.add_argument("--adjusted", action="store_true", help="按冻结例外清单获取后复权序列")
     args = cli.parse_args()
-    if args.core:
-        data = providers()
-        raw(args.out, data.symbol[data.provider == "BaoStock"].tolist())
+    if sum([args.core, args.adjusted, args.online]) > 1:
+        cli.error("--core、--adjusted 和 --online 只能选择一种")
+    if args.core or args.adjusted:
+        capture_sources(args.out, "core" if args.core else "adjusted")
     else:
         print(build(args.out, args.gold, args.online))

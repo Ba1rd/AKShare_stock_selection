@@ -128,3 +128,30 @@ def test_halt_spanning_start_requires_price_from_previous_session():
     assert ok.close.tolist() == [10.0, 11.0]
     with pytest.raises(ValueError, match="首日"):
         align(history(blob(items=data), "600187"), hfq.iloc[1:], dates, [])
+
+
+def test_repeatable_source_split_for_adjusted_and_raw_feeds():
+    from research.rotation.supplement import split
+
+    primary, adjusted, overlaps = split()
+    assert len(primary) == 1140 and len(overlaps) == 127
+    assert set(overlaps) == set(sorted(primary)[::9])
+    assert len(adjusted) == 2147 and {"000982", "600595", "600811"}.isdisjoint(adjusted)
+    assert "601188" in adjusted
+
+
+def test_core_download_routing_is_reproducible(tmp_path, monkeypatch):
+    from research.rotation import supplement as src
+
+    history = []
+    monkeypatch.setattr(src.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(src, "raw", lambda out, syms: history.append(("basic", len(syms))))
+    monkeypatch.setattr(src, "fallback", lambda out, syms: history.append(("alt", len(syms))))
+    monkeypatch.setattr(src, "price", lambda out, s: history.append(("standard", s)))
+    src.capture_sources(tmp_path, "core")
+    assert history == [("basic", 1140)]
+    history.clear()
+    src.capture_sources(tmp_path, "adjusted")
+    assert history.count(("alt", 3)) == 1
+    assert sum(x[0] == "standard" for x in history) == 2147 + 5
+    assert ("standard", "600595") not in history
