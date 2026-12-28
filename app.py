@@ -89,6 +89,16 @@ def analyze(symbol, end, mode, model, context):
     if features.empty or features.iloc[-1]["date"] != raw.iloc[-1]["date"]:
         raise ValueError("最新一日特征不足，请检查行情或更换截止日")
     signals = describe(features)
+    if not signals["issues"] and (signals["market"]["state"] == "未知"
+                                  or any(f["score"] is None for f in signals["etfs"])):
+        # 所有参考品种可能一起晚于个股更新。只淘汰本次引用的批次，保留并发刷新结果。
+        day = raw.date.iloc[-1].date()
+        signals["issues"] = [f"{day} 个股对应的参考行情不足"]
+        with snapshot_lock:
+            future = references.get((end, mode))
+            if (future is not None and future.done() and not future.exception()
+                    and future.result()[1] is context):
+                del references[end, mode]
     if model.startswith(("market", "full")) and signals["market"]["state"] == "未知":
         raise ValueError("当日大盘参考行情不足，无法使用该模型")
     if model.startswith("full"):
@@ -120,7 +130,7 @@ def _load_snapshot(job, context):
     key, model, reference_id = job
     try:
         row, features = analyze(*key, model, context)
-        reusable = not row["stale"] and row["basis"] != "后复权"
+        reusable = not row["stale"] and row["basis"] != "后复权" and not row["signals"]["issues"]
         expires = monotonic() + SCREEN_TTL if reusable else None
         with snapshot_lock:
             snapshots[row["id"]] = Snapshot(key, model, reference_id, features, row, expires)

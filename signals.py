@@ -107,6 +107,8 @@ def enrich(frame: pd.DataFrame, context: pd.DataFrame | None = None) -> pd.DataF
 def volume_state(ratio):
     if pd.isna(ratio):
         return "未知"
+    # 与 ETF 投票相同，仅比较边界时消除浮点除法误差，保留原始因子值。
+    ratio = round(float(ratio), 12)
     if ratio >= VOLUME_HIGH:
         return "放量"
     return "缩量" if ratio <= VOLUME_LOW else "常量"

@@ -222,8 +222,14 @@ def load_context(end: str, mode: str) -> pd.DataFrame:
             issues.append(f"{code} 参考行情不可用")
             continue
         feeds[code] = bars
-        if bars.attrs.get("stale"):
-            issues.append(f"{code} 参考行情滞后，截至 {bars.date.iloc[-1].date()}")
     context = context_frame(feeds)
+    # 比较同一批次实际有交易的日期，周末和共同休市日不会被当作断档。
+    for code, bars in feeds.items():
+        last = bars.date.iloc[-1]
+        window = 60 if code == INDEX else 21
+        if bars.attrs.get("stale") or last < context.index[-1]:
+            issues.append(f"{code} 参考行情滞后，截至 {last.date()}")
+        elif len(bars) < window or not context.index[-window:].isin(bars.date).all():
+            issues.append(f"{code} 近 {window} 个交易日参考行情不足")
     context.attrs["issues"] = issues
     return context

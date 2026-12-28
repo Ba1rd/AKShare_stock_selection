@@ -102,3 +102,11 @@ def test_bad_reference_dates_cannot_silently_change_join():
     source["510050"].loc[57, "date"] = source["510050"].date.iloc[56]
     with pytest.raises(ValueError):
         sig.context_frame(source)
+
+
+@pytest.mark.parametrize("previous,current,expected", [(3., 2.1, "缩量"), (2.2, 3.3, "放量"),
+                                                        (100., 70.000001, "常量")])
+def test_decimal_lots_at_volume_boundaries(previous, current, expected):
+    data = bars(21, volume=previous)
+    data.loc[20, "volume"] = current
+    assert sig.describe(sig.enrich(data))["volume"]["state"] == expected
