@@ -51,13 +51,17 @@ def _evaluate(featured, periods, cache):
         raise ValueError("检验期数不能为负。")
     dates = trade_dates(featured["date"]).dt.strftime("%Y-%m-%d")
     labeled = featured["target_up_next"].notna()
-    next_dates = dates.shift(-1)[labeled]
-    dates = dates[labeled]
-    known = featured[labeled]
-    if not known["target_up_next"].isin([0, 1]).all():
+    if not featured.loc[labeled, "target_up_next"].isin([0, 1]).all():
         raise ValueError("涨跌结果只能为 0 或 1。")
+    predictor = Predictor.for_frame(featured)
+    valid = predictor.usable(featured)
+    next_dates = dates.shift(-1)[valid]
+    dates = dates[valid]
+    known = featured[valid]
+    # 窗口按原始结果日数计，缺少参考数据不会向前多取旧记录。
+    in_window = int(valid[labeled].tail(periods).sum())
     records = []
-    for i in range(max(MIN_TRAIN_ROWS, len(known) - periods), len(known)):
+    for i in range(max(MIN_TRAIN_ROWS, len(known) - in_window), len(known)):
         if i in cache:
             records.append(cache[i].copy())
             continue
@@ -66,11 +70,10 @@ def _evaluate(featured, periods, cache):
         labels = train["target_up_next"]
         if labels.nunique() < 2:
             continue
-        predictor = Predictor()
         predictor.fit(train)
         today = known.iloc[i:i + 1].drop(columns="target_up_next")
         score = predictor.predict(today)
-        prior = float(labels.mean())
+        prior = predictor.prior
         cache[i] = {
             "date": dates.iloc[i],
             "next_date": next_dates.iloc[i] if pd.notna(next_dates.iloc[i]) else None,

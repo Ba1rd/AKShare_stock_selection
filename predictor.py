@@ -4,7 +4,9 @@ import numpy as np
 import pandas as pd
 from xgboost import XGBClassifier
 
-__kernel_version__ = "v3.1"
+from signals import ETFS, enrich
+
+__kernel_version__ = "v3.3.0"
 MIN_TRAIN_ROWS = 20
 
 PRICE_FEATURES = (
@@ -12,6 +14,19 @@ PRICE_FEATURES = (
     "close_ma_diff_20", "volatility_20", "rsi", "b_width", "b_percent",
 )
 VOLUME_FEATURES = ("vol_change_1d", "vol_ma_5", "vol_ma_ratio")
+
+# 每行仅新增一个因子组。v3.1 的特征和次序保留作对照。
+RELATIVE_PRICE = ("ret_1d", "ret_lag_1", "ret_5d", "ret_20d", "close_ma_diff_5",
+                  "close_ma_diff_20", "volatility_20", "rsi")
+RELATIVE_VOLUME = ("vol_ratio20", "vol_trend", "signed_volume")
+MARKET = ("mkt_ret1", "mkt_ret20", "regime", "relative20")
+FUNDS = tuple(f"etf_{code}" for code in ETFS) + ("style_spread",)
+CANDIDATES = {
+    "price": RELATIVE_PRICE,
+    "volume": RELATIVE_PRICE + RELATIVE_VOLUME,
+    "market": RELATIVE_PRICE + RELATIVE_VOLUME + MARKET,
+    "full": RELATIVE_PRICE + RELATIVE_VOLUME + MARKET + FUNDS,
+}
 
 
 def trade_dates(dates: pd.Series) -> pd.Series:
@@ -37,11 +52,23 @@ def _matrix(frame: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
 
 
 class Predictor:
-    def __init__(self):
+    def __init__(self, profile="legacy", weight=1.0):
+        if not isinstance(profile, str) or profile not in ("legacy", *CANDIDATES):
+            raise ValueError("未知的因子组合")
+        if type(weight) not in (int, float) or not 0 < weight <= 1:
+            raise ValueError("模型权重应大于 0 且不超过 1")
+        self.profile = profile
+        self.weight = weight
         self.model = None
         self.feature_cols = []
+        self.samples = 0
+        self.prior = None
 
-    def add_features(self, df: pd.DataFrame) -> pd.DataFrame:
+    @classmethod
+    def for_frame(cls, frame):
+        return cls(frame.attrs.get("profile", "legacy"), frame.attrs.get("weight", 1.0))
+
+    def add_features(self, df: pd.DataFrame, context=None) -> pd.DataFrame:
         """行情按交易日升序排列。前 20 行用于预热，最后一行保留未知标签。"""
         if "close" not in df:
             raise ValueError("行情缺少收盘价 close。")
@@ -84,22 +111,43 @@ class Predictor:
         # 只有标签引用下一行，不能把未知结果当成未上涨。
         following = close.shift(-1)
         df["target_up_next"] = (following > close).astype(float).where(following.notna())
+        df = enrich(df, context)
+        df.attrs.update(profile=self.profile, weight=self.weight)
         return df.iloc[20:].reset_index(drop=True)
+
+    def columns(self, frame):
+        if self.profile != "legacy":
+            return list(CANDIDATES[self.profile])
+        columns = list(PRICE_FEATURES)
+        if "volume" in frame or any(col in frame for col in VOLUME_FEATURES):
+            columns.extend(VOLUME_FEATURES)
+        return columns
+
+    def usable(self, frame):
+        """先构造下一交易日标签，再剔除所选因子缺失的特征日。"""
+        labeled = frame["target_up_next"].notna()
+        if self.profile == "legacy":
+            return labeled
+        columns = self.columns(frame)
+        missing = [col for col in columns if col not in frame]
+        if missing:
+            raise ValueError(f"缺少模型特征 {', '.join(missing)}")
+        return labeled & frame[columns].notna().all(axis=1)
 
     def fit(self, df_featured: pd.DataFrame):
         """只用截至当前已知的二分类标签训练，保留本次训练的列名和顺序。"""
         self.model = None
         self.feature_cols = []
-        known = df_featured.dropna(subset=["target_up_next"])
+        self.samples = 0
+        self.prior = None
+        known = df_featured[self.usable(df_featured)]
         if len(known) < MIN_TRAIN_ROWS:
             raise ValueError(f"样本不足，至少需要 {MIN_TRAIN_ROWS} 个已知涨跌结果。")
         labels = known["target_up_next"]
         if set(labels) != {0, 1}:
             raise ValueError("训练标签必须同时包含上涨和未上涨两类。")
 
-        columns = list(PRICE_FEATURES)
-        if "volume" in known or any(col in known for col in VOLUME_FEATURES):
-            columns.extend(VOLUME_FEATURES)
+        columns = self.columns(known)
         x = _matrix(known, columns)
         model = XGBClassifier(
             n_estimators=40, max_depth=2, learning_rate=0.05,
@@ -111,6 +159,8 @@ class Predictor:
         model.fit(x, labels.astype(int))
         self.model = model
         self.feature_cols = columns
+        self.prior = float(labels.mean())
+        self.samples = len(known)
 
     def predict(self, df_featured: pd.DataFrame) -> float:
         """只读取最后一行特征，返回未校准的次日上涨分数。"""
@@ -119,7 +169,8 @@ class Predictor:
         if df_featured.empty:
             raise ValueError("缺少最新交易日的特征。")
         latest = _matrix(df_featured.iloc[-1:], self.feature_cols)
-        return float(self.model.predict_proba(latest)[0, 1])
+        raw = float(self.model.predict_proba(latest)[0, 1])
+        return self.weight * raw + (1 - self.weight) * self.prior
 
     def getVersion(self):
         return __kernel_version__
