@@ -253,7 +253,7 @@
       const levels=section.conditional[group]
       for(const [k,entry] of Object.entries(levels)){
         const name=group==='pressure'?(k==='True'?'压力期':'非压力期'):group==='relay'?(k==='True'?'接力达标':'接力未达标'):k
-        rows.push(cells([name,`${entry.common} / ${entry.signals}`,...['net2','net3','net20','net60'].map(tag=>colored(entry[tag].net)),colored(entry.index20)]))
+        rows.push(cells([name,`${entry.common} / ${entry.signals}`,...['net2','net3','net20','net60'].map(tag=>colored(entry[tag].net)),colored(entry.index20)+'（'+entry.index_n+' 日）']))
       }
     }
     table('terms',rows.join(''))
@@ -261,21 +261,23 @@
       fixed(v[0].difference*100)+' 个百分点',...v.map(x=>interval(x.ci))])).join(''))
     table('ic',Object.entries(section.sorts).map(([k,v])=>cells([names[k],v.days,fixed(v.ic,4),
       ...(v.quintiles||Array(5).fill(null)).map(n=>colored(n))])).join(''))
-    const month=dates[section.stop-1].slice(0,7)
+    const month=dates[idx].slice(0,7)
     const book=data.factors[month]
-    $('learned').innerHTML=book?`<h3>${month} 打分时选用的因子</h3><p>月初依据已结算样本更新，正负号代表排序方向，权重绝对值合计为 100%。</p>`+
-        Object.entries(book).map(([k,v])=>`<p><b>${names[k]}</b>　${Object.entries(v.weights).map(([f,n])=>factors[f]+' '+change(n,1)).join('，')||'采用预设后备因子'}。最晚结算日 ${v.exit_max}，共 ${nfmt(v.rows)} 个样本。</p>`).join(''):''
+    $('learned').innerHTML=book?`<h3>${month} 打分时选用的因子</h3><p>独立因子组合在月初回看最多 504 个信号日，每日最少 10 个已结算样本。括号内为单个因子的有效天数，正负号代表排序方向。</p>`+
+        Object.entries(book).map(([k,v])=>`<p><b>${names[k]}</b>　${Object.entries(v.weights).map(([f,n])=>factors[f]+' '+change(n,1)+'（'+v.days[f]+' 日）').join('，')||'采用预设后备因子'}。</p>`).join(''):''
   }
 
   function download() {
-    const rows=[['策略','信号日','多维状态','持有期','预算系数','次日','排名','证券代码','分数','买入状态','股数','退出日期','单笔净收益','整组净收益','次日收盘净值','次日仓位','次日回撤']]
+    const rows=[['策略','信号日','多维状态','持有期','预算系数','次日','排名','证券代码','分数','买入状态','股数','退出状态','退出日期','单笔净收益','整组净收益','次日收盘净值','次日仓位','次日回撤']]
     for(let j=section.start;j<=section.stop;j++){
       const [h,risk,method,picks]=data.plans[key][j]
       const daily=section.accounts[key].daily[j-section.start]
       const next=daily?dates[j+1]:''
       for(let n=0;n<3;n++){
         const e=daily?.[4][n]
-        rows.push([names[key],dates[j],market[j].quant_state,h,risk,next,n+1,ticker(picks[n][0],dates[j]),picks[n][1],e?actions[e[0]]:'未到执行日',e?.[1],
+        const buy=e?.[1]?'成交':e?actions[e[0]]:'未到执行日'
+        const sell=!e?.[1]?'':e[0]==='writeoff'?'退市核销':e[3]!=null?'卖出':'持仓中'
+        rows.push([names[key],dates[j],market[j].quant_state,h,risk,next,n+1,ticker(picks[n][0],dates[j]),picks[n][1],buy,e?.[1],sell,
           e?.[3]!=null?dates[e[3]]:'',e?.[2],daily?.[3],daily?.[0],daily?.[1],daily?.[2]])
       }
     }

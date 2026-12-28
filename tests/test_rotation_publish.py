@@ -264,3 +264,13 @@ def test_post_hoc_ranking_evidence_and_tie_flags_are_separate():
     assert page["ties"]["net20"][-1] == [16, 13]
     assert len(page["ties"]["net2"]) == 725
     assert set(page["ties"]) == {"all2", "net2", "net3", "net20", "net60"}
+
+
+def test_factor_panel_distinguishes_each_rank_ic_window_from_xgb_history():
+    factors = checked_page()["factors"]["2026-12"]
+    assert set(factors) == {"ic2", "ic3", "ic20", "ic60"}
+    for cfg in factors.values():
+        assert "rows" not in cfg and "exit_max" not in cfg
+        assert set(cfg["days"]) == set(cfg["weights"])
+        assert all(60 <= n <= 504 for n in cfg["days"].values())
+    assert factors["ic20"]["days"]["vol20"] == 484

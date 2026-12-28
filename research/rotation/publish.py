@@ -485,7 +485,10 @@ def build(out):
         ensure(load_batch(out / "pred", tag, signature(book["panel"])) == reg, "系数/时间边界已变化")
         ensure(load_batch(out / "blind", tag, signature(book["panel"], True), True) == blind, "量能对照已变化")
         factors[tag] = {
-            k: dict(weights=v["ic"]["weights"], rows=v["rows"], exit_max=v["exit_max"])
+            k.replace("net", "ic"): dict(
+                weights=v["ic"]["weights"],
+                days={f: v["ic"]["details"][f]["days"] for f in v["ic"]["weights"]},
+            )
             for k, v in reg["models"].items()
             if "ic" in v
         }
