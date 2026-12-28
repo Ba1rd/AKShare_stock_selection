@@ -3,3 +3,5 @@ docs/study-*.json text eol=lf
 __pycache__ export-ignore
 *.log export-ignore
 query_log.txt export-ignore
+docs/universe-v5.csv text eol=lf
+docs/v5-*.json text eol=lf
