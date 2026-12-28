@@ -81,6 +81,12 @@ def index():
                            prefixes=SUPPORTED_PREFIXES, models=MODEL_NAMES, default_model=DEFAULT_MODEL)
 
 
+@app.get("/rotation")
+def rotation_page():
+    from research.rotation.publish import checked_page
+    return render_template("rotation.html", data=checked_page(), offline=False)
+
+
 @app.get("/research")
 def research_page():
     from research.publication import published
@@ -262,12 +268,12 @@ if __name__ == "__main__":
     import webbrowser
     from waitress import serve
 
-    parser = argparse.ArgumentParser(description="本地 AKShare 选股器")
+    parser = argparse.ArgumentParser(description="本地 A 股量化研究台")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--open", action="store_true", help="自动打开浏览器")
     args = parser.parse_args()
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"AKShare 选股器  {url}  按 Ctrl+C 停止", flush=True)
+    print(f"A 股量化研究台  {url}  按 Ctrl+C 停止", flush=True)
     if args.open:
         webbrowser.open(url)
     serve(app, host="127.0.0.1", port=args.port)

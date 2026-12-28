@@ -8,3 +8,4 @@ docs/v5-*.json text eol=lf
 docs/universe-v6.csv text eol=lf
 docs/v6-*.json text eol=lf
 docs/v6-*.csv text eol=lf
+docs/v6-*.md text eol=lf

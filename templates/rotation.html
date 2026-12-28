@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A 股量化研究台 · 前三名交易回放</title>
+  {% if offline %}<style>{{ style | safe }}</style>
+  {% else %}<link rel="stylesheet" href="/static/rotation.css"><link rel="icon" href="/static/logo.svg">{% endif %}
+</head>
+<body>
+  <header>
+    <div class="shell mast">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M3 25L11 7L16 17L21 7L29 25" stroke="#a5b9ff" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M5 22L13 20L20 13L27 13" stroke="#fff" stroke-width="2.7"/>
+          <circle cx="26" cy="13" r="3.1" fill="#54dfbc"/>
+        </svg>
+        A 股量化研究台 <span>v6</span>
+      </div>
+      <nav aria-label="研究视图">
+        <button data-view="replay" aria-pressed="true">交易回放</button>
+        <button data-view="comparison" aria-pressed="false">策略总表</button>
+        <button data-view="evidence" aria-pressed="false">市场与因子</button>
+      </nav>
+      <div class="links">
+        {% if offline %}<span>离线报告</span>
+        {% else %}<a href="/research">v5 研究</a><a href="/">选股工作台</a>{% endif %}
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="title">
+      <div><h1 id="heading">每天选前三只，净收益如何？</h1>
+        <p id="period"></p>
+      </div>
+      <div class="switch" role="group" aria-label="研究区间">
+        <button data-phase="selection">2024–25 选择</button>
+        <button data-phase="validation">2026 复验</button>
+        <button data-phase="continuous">三年连续</button>
+      </div>
+    </div>
+    <section id="replay" class="view" aria-label="交易回放">
+      <div class="tray">
+        <div class="toolbar">
+          <label>策略 <select id="model"></select></label>
+          <label>对照 <select id="base"></select></label>
+          <button id="csv" class="quiet"><svg width="15" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1V10M4 6l4 4 4-4M2 10v4h12v-4"/></svg>导出逐日明细</button>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <div class="workspace">
+          <div class="plot">
+            <div class="row"><h2>累计净收益</h2><div class="legend" id="legend"></div></div>
+            <div id="curve" tabindex="0" role="slider" aria-label="选择信号日，使用左右方向键逐日移动">
+              <svg id="svg" aria-hidden="true"></svg>
+            </div>
+            <div id="atDate" class="row"></div>
+            <div class="row chartnote">
+              <span>点选曲线或按左右键复盘</span>
+              <span class="key"><i class="bull"></i>偏牛<i class="neutral"></i>震荡<i class="bear"></i>偏熊</span>
+            </div>
+          </div>
+          <aside>
+            <div class="datebar">
+              <button id="prevDay" aria-label="上一交易日">‹</button>
+              <input id="signal" type="date" aria-label="信号日">
+              <button id="nextDay" aria-label="下一交易日">›</button>
+            </div>
+            <div class="row stateLine"><h2>多维市场判断</h2><span id="state"></span></div>
+            <div id="votes"></div>
+            <div id="pulse"></div>
+            <div id="explanation"></div>
+          </aside>
+        </div>
+      </div>
+      <div class="tray ledger">
+        <div class="row">
+          <h2 id="when">信号日排名</h2>
+          <span id="result"></span>
+        </div>
+        <p id="plan"></p>
+        <p class="narrow">向左滑动明细表查看退出日期和单笔收益。</p>
+        <div class="scroll"><table id="ranks">
+          <thead><tr><th>排名</th><th>证券代码</th><th>入选依据</th><th id="scoreName">分数</th><th>次日买入</th><th>实际退出</th><th>单笔净收益</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="note" id="rankNote"></p>
+      </div>
+      <div class="tray detail">
+        <h2>收益如何落到账户</h2>
+        <div id="costs"></div>
+        <p class="note" id="logic"></p>
+      </div>
+    </section>
+    <section id="comparison" class="view tray detail" hidden aria-label="策略总表">
+      <div class="row"><h2>相同本金，逐笔扣费</h2>
+        <label>排序 <select id="order"><option value="family">策略分组</option><option value="net_return">净收益从高到低</option><option value="max_drawdown">最大回撤从小到大</option><option value="trade_win">平仓胜率从高到低</option></select></label>
+      </div>
+      <p id="choice"></p>
+      <div class="scroll"><table id="compare">
+        <thead><tr><th>策略</th><th>净收益</th><th>最大回撤</th><th>平仓胜率</th><th>日胜率</th><th>平均仓位</th><th>成交率</th><th>税费及滑点</th><th>未平仓</th><th>平仓</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="note">点击策略名回放逐日交易。三个阶段分别从空仓启动。平仓胜率按已结算的买入批次计算，日胜率含空仓日。最大回撤列为损失幅度。</p>
+    </section>
+    <section id="evidence" class="view" hidden aria-label="市场与因子">
+      <div class="tray detail">
+        <h2>同一类市场里，缩量时连板更多吗？</h2>
+        <div id="conditional"></div>
+        <div class="scroll"><table id="joint">
+          <thead><tr><th>多维状态</th><th>市场量能</th><th>信号日</th><th>日均连板数</th><th>最高 ≥ 3 板</th><th>接力达标</th><th>站上 60 日线</th></tr></thead>
+          <tbody></tbody></table></div>
+        <p class="note">缩量和放量按沪深近 5 日均成交额与此前 60 日均额之比划分，边界为 0.85 和 1.15。各档样本不等，关联不能证明因果。</p>
+      </div>
+      <div class="tray detail">
+        <h2>相同信号日的短线与趋势</h2>
+        <p>每列是当日实际买入批次的合计净收益率，再按日等权。只比较四种期限都有买入且均已结算的交集，长短持有期不同，不能据此直接比较复利。</p>
+        <div class="scroll"><table id="terms"><thead><tr><th>信号日状态</th><th>交集 / 全部</th><th>接力 2 日</th><th>接力 3 日</th><th>趋势 20 日</th><th>趋势 60 日</th><th>沪深 300 后 20 日</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="tray detail">
+        <h2>配对比较的不确定性</h2>
+        <p>同日账户收益差按连续 20 或 60 个交易日循环抽样，重复 2,000 次后取累计收益差的 95% 分位区间。区间跨零时，样本无法给出稳定的胜负判断。</p>
+        <div class="scroll"><table id="pairs"><thead><tr><th>策略减对照</th><th>净收益差</th><th>20 日区块</th><th>60 日区块</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="tray detail">
+        <h2>排序与兑现净收益的关系</h2>
+        <p>按当时有退出标签的股票计算每日秩相关并等权平均。分组从低分到高分，列出实际净收益，均未采用事后数据选股。</p>
+        <div class="scroll"><table id="ic"><thead><tr><th>评分方法</th><th>有效天数</th><th>Rank IC</th><th>最低组</th><th>第 2 组</th><th>第 3 组</th><th>第 4 组</th><th>最高组</th></tr></thead><tbody></tbody></table></div>
+        <div id="learned"></div>
+      </div>
+    </section>
+    <footer>研究截止 {{ data.as_of }}。T 日收盘排名，次日开盘尝试买入，最早在买入后的下一交易日卖出。费用与滑点为模拟值，实际成交还受排队和流动性影响。历史回测不构成投资建议。</footer>
+  </main>
+  <script id="data" type="application/json">{{ data|tojson }}</script>
+  {% if offline %}<script>{{ script | safe }}</script>{% else %}<script src="/static/rotation.js"></script>{% endif %}
+</body>
+</html>

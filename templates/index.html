@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AKShare 选股器</title>
+  <title>A 股量化研究台 · 股票筛选</title>
   <link rel="icon" href="/static/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
   <script type="module" src="/static/app.js"></script>
 </head>
 <body>
   <header><div class="wrap top">
-    <div class="brand"><img src="/static/logo.svg" width="34" height="34" alt="">AKShare <span>选股器</span></div>
+    <div class="brand"><img src="/static/logo.svg" width="34" height="34" alt="">A 股量化研究台</div>
     <nav>
       <button id="all" class="current">股票筛选</button>
       <button id="favorites">自选股 <span id="nStars">0</span></button>
       <button id="rankOpen" aria-haspopup="dialog" disabled>排名验证</button>
+      <a href="/rotation">净收益回放</a>
       <a href="/research">策略研究</a>
     </nav>
     <div class="right">
