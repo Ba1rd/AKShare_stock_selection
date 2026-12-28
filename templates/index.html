@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AKShare 选股器</title>
+  <link rel="icon" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><img src="/static/logo.svg" width="34" height="34" alt="">AKShare <span>选股器</span></div>
+    <nav>
+      <button id="all" class="current">股票筛选</button>
+      <button id="favorites">自选股 <span id="nStars">0</span></button>
+    </nav>
+    <div class="right">
+      <label class="source"><i></i><select id="mode" aria-label="行情来源">
+        <option value="live">真实行情</option><option value="demo">离线演示</option>
+      </select></label>
+      <button id="help" title="使用说明" aria-label="使用说明"><span data-icon="help"></span></button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="toolbar">
+      <h1 id="title">选股工作台</h1>
+      <div class="controls">
+        <button class="control" id="edit"><span data-icon="layers"></span>股票池 <b id="poolSize"></b><span data-icon="down"></span></button>
+        <label class="control date">截止日<input id="end" type="date" min="2018-01-01" max="{{ last_close }}" value="{{ last_close }}" required></label>
+        <button class="primary" id="run"><span data-icon="scan"></span><span id="runText">开始筛选</span></button>
+      </div>
+    </div>
+    <p class="notice" id="demo" hidden>离线演示使用模拟价格、成交量和工作日。全部评分与验证仅供体验界面。</p>
+    <div id="issues" role="alert" hidden></div>
+    <div class="workspace">
+      <section class="panel left">
+        <div class="head">
+          <h2>筛选结果 <span id="count">0</span></h2>
+          <div class="tools">
+            <label class="mini"><span data-icon="filter"></span><select aria-label="最低上涨评分" id="min">
+              <option value="0">全部评分</option><option value="40">40 分以上</option><option value="50">50 分以上</option>
+              <option value="55">55 分以上</option><option value="60">60 分以上</option><option value="70">70 分以上</option>
+            </select></label>
+            <button id="download" title="导出 CSV" aria-label="导出 CSV" disabled><span data-icon="download"></span></button>
+          </div>
+        </div>
+        <div class="tableBox">
+          <table id="stocks">
+            <thead><tr><th aria-label="自选"></th><th><button data-sort="symbol">股票</button></th>
+              <th><button data-sort="close">收盘价</button></th><th><button data-sort="change">涨跌幅</button></th>
+              <th class="trend">近 20 日</th><th><button data-sort="score">上涨评分</button></th>
+            </tr></thead><tbody id="rows"></tbody>
+          </table>
+          <div id="empty" class="empty" role="status">正在读取行情…</div>
+        </div>
+        <div class="foot"><span id="status" aria-live="polite"></span><button class="link" id="detailHelp">评分说明<span data-icon="help"></span></button></div>
+      </section>
+      <section class="panel detail" id="detail" aria-label="个股分析">
+        <div class="empty" id="noStock"><span data-icon="candles"></span><span id="detailHint">选择股票查看走势</span></div>
+        <div id="content" hidden>
+          <div class="stockHead">
+            <div><div class="identity"><h2 id="name"></h2><span id="code"></span><button id="star" aria-label="加入自选"></button></div>
+              <div id="asOf"></div></div>
+            <div id="price"></div>
+          </div>
+          <div class="tabs">
+            <button class="current" id="quotes">行情走势</button>
+            <button id="history">历史验证</button>
+          </div>
+          <div id="quotePane">
+            <div class="chartControls">
+              <div id="periods"><button data-days="20">20 日</button><button class="active" data-days="60">60 日</button><button data-days="120">120 日</button></div>
+              <div id="types"><button class="active" data-kind="candles" aria-label="K 线图" title="K 线图"><span data-icon="candles"></span></button><button data-kind="line" aria-label="折线图" title="折线图"><span data-icon="line"></span></button></div>
+            </div>
+            <div class="legend"><span id="ma5"></span><span id="ma20"></span><span id="volume"></span></div>
+            <div id="chart"></div>
+            <div class="stats" id="stats"></div>
+          </div>
+          <div id="evalPane" hidden aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+    <footer><span data-icon="info"></span>按日收盘后预测下一交易日。上涨评分未经概率校准，仅供研究，不构成投资建议。</footer>
+  </main>
+  <dialog id="poolDialog">
+    <form id="poolForm">
+      <div class="head"><h2>编辑股票池</h2><button type="button" data-close aria-label="关闭"><span data-icon="close"></span></button></div>
+      <div class="inner">
+        <label for="symbols">输入 1 至 20 个沪深京 A 股代码</label>
+        <textarea id="symbols" data-prefixes="{{ prefixes | join(',') }}" rows="4" placeholder="600000, 000001, 300750" required></textarea>
+        <p>用逗号、空格或换行分隔。重复代码会自动合并。</p>
+        <div class="presets"><button type="button" id="restore">恢复默认</button><button type="button" id="useStars">填入自选股</button><button type="button" id="clear">清空</button></div>
+        <div id="inputError" role="alert"></div>
+      </div>
+      <div class="actions"><button type="button" data-close>取消</button><button class="primary">保存并筛选</button></div>
+    </form>
+  </dialog>
+  <dialog id="guide">
+    <div class="head"><h2>使用说明</h2><button data-close aria-label="关闭"><span data-icon="close"></span></button></div>
+    <div class="inner">
+      <h3>选择范围</h3>
+      <p>编辑股票池或点星标收藏，最多同时筛选 20 只。自选股保存在当前浏览器。点击列名排序，点击股票查看日线和验证记录。</p>
+      <h3>行情与评分</h3>
+      <p>真实行情优先使用腾讯证券，失败时尝试东方财富。模型采用后复权，图表优先展示未复权价格。无法对齐时会注明后复权。停牌和节假日以个股实际末日为准。离线演示仅生成模拟数据。</p>
+      <p>XGBoost 分别学习每只股票的价格和成交量特征，输出 0 至 100 分。高于 50 分判为上涨，平盘计为未上涨。评分不能直接当作上涨概率。</p>
+      <h3>怎样看历史验证</h3>
+      <p>最近 20 个结果已知的交易日逐日重训。基准始终猜当时训练集中更常见的方向。Brier 分数衡量模型输出与实际结果的均方误差，越低越好。</p>
+      <p>验证使用当前后复权历史序列，样本较少，未计算交易成本或策略收益。</p>
+    </div>
+  </dialog>
+</body>
+</html>

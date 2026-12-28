@@ -18,6 +18,7 @@ _EXCHANGES = {
 }
 # 20 行预热、20 个已知标签和最新待预测的一行。
 _MIN_HISTORY = 41
+SUPPORTED_PREFIXES = tuple(p for prefixes in _EXCHANGES.values() for p in prefixes)
 _COLUMNS = ["date", "open", "close", "high", "low", "volume"]
 
 
