@@ -81,6 +81,12 @@ def index():
                            prefixes=SUPPORTED_PREFIXES, models=MODEL_NAMES, default_model=DEFAULT_MODEL)
 
 
+@app.get("/research")
+def research_page():
+    from research.publication import published
+    return render_template("research.html", data=published(), offline=False)
+
+
 def analyze(symbol, end, mode, model, context):
     load = demo_history if mode == "demo" else fetch_daily
     raw = load(symbol, end_date=end)

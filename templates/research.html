@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日前三只 · A 股策略研究 | AKShare</title>
+{% if offline %}<style>{{ css|safe }}</style>{% else %}<link rel="stylesheet" href="/static/research.css">{% endif %}
+</head>
+<body>
+<header>
+  <div class="container mast">
+    <a class="brand" href="{{ '#overview' if offline else '/' }}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#235be4"/><path d="M6 22 13 12 18 17 26 7M20 7H26V13" fill="none" stroke="white" stroke-width="2.6"/><path d="M6 26H26" stroke="#91bfff" stroke-width="2"/></svg>AKShare <b>策略研究</b></a>
+    <nav><a href="#overview">回测</a><a href="#styles">市场风格</a><a href="#overseas">海外联动</a><a href="#patterns">形态与周期</a></nav>
+    {% if offline %}<span class="back">离线版 · v{{ data.version }}</span>{% else %}<a class="back" href="/">返回选股器 ↗</a>{% endif %}
+  </div>
+</header>
+<main class="container">
+  <section id="overview">
+    <div class="row hero">
+      <div><div class="kicker">A 股 / 200 只股票 / 724 个交易日</div>
+        <h1>每日前三只，扣费后表现如何？</h1>
+        <p>2024-01-02 至 {{ data.as_of }} 的历史回测。每期从 100 万元空仓开始，每天用至多一半净值开新仓。</p>
+      </div>
+      <div class="controls">
+        <label>回测阶段<select id="stage">
+          <option value="validation">2026 复验期</option>
+          <option value="selection">2024–25 选择期</option>
+          <option value="continuous">三年连续账户</option>
+        </select></label>
+        <label>仓位与成本<select id="scenario">
+          <option value="base">固定预算 · 标准成本</option>
+          <option value="moderate">适度减仓 · 标准成本</option>
+          <option value="cautious">偏熊停买 · 标准成本</option>
+          <option value="zero">固定预算 · 零摩擦</option>
+          <option value="stress">固定预算 · 15 bp 滑点</option>
+        </select></label>
+      </div>
+    </div>
+    <article class="panel mainpanel">
+      <div class="scroll"><table id="performance"><thead><tr>
+        <th>策略 / 基准</th><th>净收益率</th><th>平仓胜率</th><th>日胜率</th><th>最大回撤</th><th>平仓笔数</th><th>税费与滑点</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="note" id="summary" aria-live="polite"></div>
+      <div class="row charttop">
+        <div class="legend" id="legend"></div>
+        <select aria-label="曲线指标" id="metric"><option value="return">累计收益</option><option value="drawdown">历史回撤</option></select>
+      </div>
+      <svg id="curve" role="img" aria-label="三组账户与沪深 300 的历史表现"></svg>
+      <div class="scrub">
+        <button id="prevDay" aria-label="上一交易日">‹</button><output id="currentDate"></output><button id="nextDay" aria-label="下一交易日">›</button>
+        <input id="cursor" type="range" min="0" step="1" aria-label="查看交易日">
+      </div>
+      <div id="inspect">
+        <div><h3>开盘候选 <small id="signalDay"></small></h3><div id="recommendations"></div></div>
+        <div class="closing"><h3>当日收盘判断</h3><div id="closeInfo"></div></div>
+      </div>
+      <p id="plan"></p>
+      <details><summary>成交假设、成本拆分与统计口径</summary>
+        <div class="scroll"><table id="costs"></table></div>
+        <p>T 日收盘排序，T+1 开盘买，T+2 收盘起尝试卖出。按涨停价预留资金，按开盘价撮合。涨停买不到不补位，跌停卖不出则顺延。期末持仓按收盘估值。平仓胜率只算已卖出的批次，日胜率包含空仓日，最大回撤从初始净值算起。</p>
+        <p>标准佣金双边各万 2.5，每笔至少 5 元。过户费每边万 0.1，印花税卖出万 5，滑点每边万 5。零摩擦保留成交限制，压力情景将每边滑点提高到万 15。沪深 300 为价格指数，不扣费。税费与滑点是实际模拟支出的合计，包含资金滚动影响。</p>
+      </details>
+    </article>
+  </section>
+  <section id="styles">
+    <div class="row"><h2>科技趋势与连板接力</h2><span class="asof">截至 {{ data.as_of }}</span></div>
+    <div id="readings"></div>
+    <div class="pair">
+      <article class="panel">
+        <div class="row"><h3>两个月份的市场表现</h3><div class="controls"><select id="monthA" aria-label="月份甲"></select><select id="monthB" aria-label="月份乙"></select></div></div>
+        <div class="scroll"><table id="compare"></table></div>
+        <p>科技篮子含科技、半导体和科创 50 三只 ETF，月初等权。日均连板占比以当天涨停数为分母。晋级要求次日同名股票板数恰好加一。月末信号可在次月验证，缺名单的日期不计。</p>
+      </article>
+      <article class="panel">
+        <div class="row"><h3>缩量更容易晋级吗？</h3><select aria-label="量能口径" id="volumeWindow"><option value="persistent">持续量能 · 5 / 60</option><option value="liquidity">单日量能 · 1 / 20</option></select></div>
+        <div class="scroll"><table id="conditions"></table></div>
+        <p id="difference"></p>
+        <p>近期日均成交额除以此前窗口均值，≤ 0.85 为缩量，≥ 1.15 为放量。区间来自逐日成组抽取的 20 日区块。成交额和连板数据源口径有差异，相关性不能证明因果。</p>
+      </article>
+    </div>
+    <article class="panel follow">
+      <div class="row">
+        <h3>当天的判断，后来出现了什么？</h3>
+        <select id="styleGroup" aria-label="环境分组">
+          <option value="macro_liquidity">牛熊与持续量能</option><option value="state">大盘状态</option>
+          <option value="style">趋势与接力</option><option value="board">连板环境</option><option value="trend">科技趋势</option>
+        </select>
+      </div>
+      <div class="scroll"><table id="styleTable"></table></div>
+      <p>左侧按信号日收盘分组，右侧用后续已完成的窗口检验。晋级统计同一只股票的连续涨停，科技收益按三只 ETF 起点等权计算。两者观察周期和事件不同，不能把晋级率当成买入盈利概率。样本不足 30 天的组合标为小样本。</p>
+    </article>
+  </section>
+  <section id="overseas">
+    <div class="row"><h2>沪深 300 与海外股市</h2>
+      <select id="horizon" aria-label="相关性样本"><option value="all">2024 年至截止日</option><option value="60">最近 60 对</option><option value="120">最近 120 对</option><option value="252">最近 252 对</option><option value="2026">2026 年</option><option value="long">2018 年起</option></select>
+    </div>
+    <article class="panel"><div class="scroll"><table id="international"></table></div>
+      <p>同日列并排比较当地收盘收益。开盘前列只用截至 A 股开盘已经结束的海外交易，跨国内长假复合计算。没有新行情就跳过该日。Pearson 衡量线性联动，Spearman 衡量排名联动，系数范围为 −1 到 1。市场以本币计价，未计汇率和红利。</p>
+    </article>
+  </section>
+  <section id="patterns">
+    <div class="row"><h2>技术形态与长期周期</h2><span class="asof">解释性观察 · 未参与选股打分</span></div>
+    <div class="pair">
+      <article class="panel">
+        <div class="row"><h3>缠论与波浪候选</h3><select id="instrument" aria-label="分析标的"></select></div>
+        <div id="patternInfo"></div>
+        <div class="scroll"><table id="turns"></table></div>
+        <p>合并包含 K 线后，以右侧 K 线确认分型，至少间隔 4 根才连成反向笔。最近三笔重叠作为中枢代理。波浪检查二浪回撤、三浪长度、四浪重叠和五浪新极值，未满足条件保留未确认。</p>
+      </article>
+      <article class="panel"><h3>康波周期的宏观代理</h3><div id="cycle"></div>
+        <p>世界银行 WDI 各历史发布版从次月开始使用。在同一版中比较最近 10 年与 30 年的全球实际 GDP 增速和 GDP 平减指数通胀。</p>
+        <p>这里的高低都相对长期均值。通胀偏低不等于通缩。这组数据无法确认一个 40 至 60 年长波的精确转折，更不能给出个股买卖日期。</p>
+        <hr><h3>研究边界</h3>
+        <p>每日采用 2023 年末成分中固定的 200 只股票。收盘后的评级可能有历史修订，未模拟逐笔排队、精确分红到账和持股税。2026 年仅隔离了仓位选择，部分行情已在早期研究中观察过。</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="container"><span>AKShare 选股器 · v{{ data.version }} · 仅供历史研究</span><a href="#overview">回到回测 ↑</a></footer>
+<script id="snapshot" type="application/json">{{ data|tojson }}</script>
+{% if offline %}<script>{{ script|safe }}</script>{% else %}<script src="/static/research.js"></script>{% endif %}
+</body>
+</html>
