@@ -1,0 +1,169 @@
+{
+  "paired": {
+    "selection": {
+      "base": {
+        "difference": 0.2725238000000001,
+        "days": 485,
+        "block": 20,
+        "draws": 2000,
+        "ci": [
+          -0.05815822721681716,
+          0.9134281840452187
+        ]
+      },
+      "fixed": {
+        "difference": -0.0028681299999997467,
+        "days": 485,
+        "block": 20,
+        "draws": 2000,
+        "ci": [
+          -0.19852382068850402,
+          0.26578745890177835
+        ]
+      }
+    },
+    "validation": {
+      "base": {
+        "difference": -0.039356590000000025,
+        "days": 239,
+        "block": 20,
+        "draws": 2000,
+        "ci": [
+          -0.11941847912255425,
+          0.03477876126503393
+        ]
+      },
+      "fixed": {
+        "difference": -0.05955109999999986,
+        "days": 239,
+        "block": 20,
+        "draws": 2000,
+        "ci": [
+          -0.16743644494817783,
+          0.023593414466489642
+        ]
+      }
+    },
+    "continuous": {
+      "base": {
+        "difference": 0.20297524999999994,
+        "days": 724,
+        "block": 20,
+        "draws": 2000,
+        "ci": [
+          -0.11916253647951085,
+          0.864688548402359
+        ]
+      },
+      "fixed": {
+        "difference": -0.14703175000000002,
+        "days": 724,
+        "block": 20,
+        "draws": 2000,
+        "ci": [
+          -0.41389074772127127,
+          0.12080037030938404
+        ]
+      }
+    }
+  },
+  "rotation": [
+    {
+      "shift": 0,
+      "stage": "selection",
+      "net_return": 0.39636806000000013,
+      "max_drawdown": 0.050779316351423964,
+      "avg_exposure": 0.6146076649240663
+    },
+    {
+      "shift": 0,
+      "stage": "validation",
+      "net_return": -0.03166572999999995,
+      "max_drawdown": 0.09918427228675841,
+      "avg_exposure": 0.48086961871722983
+    },
+    {
+      "shift": 0,
+      "stage": "continuous",
+      "net_return": 0.33623804,
+      "max_drawdown": 0.11217811271762312,
+      "avg_exposure": 0.5720585448602963
+    },
+    {
+      "shift": 1,
+      "stage": "selection",
+      "net_return": 0.32939202999999995,
+      "max_drawdown": 0.05780086718394917,
+      "avg_exposure": 0.6146870799652759
+    },
+    {
+      "shift": 1,
+      "stage": "validation",
+      "net_return": -0.015404909999999994,
+      "max_drawdown": 0.09029430918585024,
+      "avg_exposure": 0.4813761918167763
+    },
+    {
+      "shift": 1,
+      "stage": "continuous",
+      "net_return": 0.31727733,
+      "max_drawdown": 0.09944704244075453,
+      "avg_exposure": 0.5716714515237995
+    },
+    {
+      "shift": 2,
+      "stage": "selection",
+      "net_return": 0.3674058899999999,
+      "max_drawdown": 0.05059984576377785,
+      "avg_exposure": 0.6136865706986101
+    },
+    {
+      "shift": 2,
+      "stage": "validation",
+      "net_return": 0.01930345999999994,
+      "max_drawdown": 0.057048556626701274,
+      "avg_exposure": 0.4811971875802135
+    },
+    {
+      "shift": 2,
+      "stage": "continuous",
+      "net_return": 0.3686608,
+      "max_drawdown": 0.0944769345494968,
+      "avg_exposure": 0.5711002628811623
+    },
+    {
+      "shift": 3,
+      "stage": "selection",
+      "net_return": 0.2644208400000001,
+      "max_drawdown": 0.056928879509903996,
+      "avg_exposure": 0.6152021281323331
+    },
+    {
+      "shift": 3,
+      "stage": "validation",
+      "net_return": -0.04761788,
+      "max_drawdown": 0.1026130514720982,
+      "avg_exposure": 0.47975429124346564
+    },
+    {
+      "shift": 3,
+      "stage": "continuous",
+      "net_return": 0.17555539999999992,
+      "max_drawdown": 0.14512404425858116,
+      "avg_exposure": 0.5723736688497071
+    }
+  ],
+  "hashes": {
+    "selection-daily.csv": "a09724ab91bc8da5bf76b22e14550750aaf2cbf0a76f69b177c6f4be3b13d00e",
+    "selection-events.csv": "affd556a265f890d1176a9c1aaea5d2c9d06d28fe4041b68f21a0d23b866db40",
+    "selection-trades.csv": "6dccd8be34d622d7981252f989a2a88538de84e6b76e576540406405ee3f1743",
+    "validation-daily.csv": "dc836f88d216e90a496f193330f0c397f6530152c3238ad66d2e69811adb48d9",
+    "validation-events.csv": "36e50f4552f8570c858f67a6fdbe48ebfde0a7c56a65107aaf210d35ffb4973f",
+    "validation-trades.csv": "f7a8226103925cf40ee1562500b56a14bb1b47adc003a09ff995459b437f7d73",
+    "continuous-daily.csv": "c955d5e0a40b9bb62d4a205c361b215910572b45dc53a15d4e0791516ff40afa",
+    "continuous-events.csv": "19c68654d3db957258e1509dc4829b2c9b176dbf0c95eccef017fbdd39121bfb",
+    "continuous-trades.csv": "db64c15bd55c261000772eb86b5231913a5ef2895673410a622142c300b0397d",
+    "signals.csv": "dc9f27f77dc48f533502b29dd5343ddd7bd8a7acdbfd68b8300db4fa58f12671"
+  },
+  "snapshot": "23e6972efcbfbc85168a9edc267e950a0a349d687504ec87dc25b4b9d78c07ee"
+}

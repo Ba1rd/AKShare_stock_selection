@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A 股量化研究台 · 自适应策略</title>
+  {% if offline %}<style>{{ style|safe }}</style>
+  {% else %}<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/adaptive.css">{% endif %}
+</head>
+<body>
+  <header>
+    <div class="shell bar">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#245ee6"/>
+          <path d="M9 16v13m9-19v15M27 6v14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M9 20v5m9-11v7m9-11v6" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
+        </svg>
+        A 股量化研究台 <small>v7</small>
+      </div>
+      {% if data %}<nav aria-label="看板导航">
+        <a href="#signal">仓位信号</a><a href="#market">行业与高标</a><a href="#results">回测表现</a>
+      </nav>{% endif %}
+      {% if offline %}<span class="source">离线快照</span>
+      {% else %}<div class="links"><a href="/rotation">v6 回放</a><a href="/">选股工作台</a></div>{% endif %}
+    </div>
+  </header>
+  <main class="shell">
+  {% if not data %}
+    <h1>暂无可用的策略快照</h1>
+    <p>请恢复或重新生成 docs/v7-dashboard.json，刷新后查看最新数据。</p>
+  {% else %}
+  {% macro score(x) -%}
+    {{ '%.1f'|format(x) if x is number else '—' }}
+  {%- endmacro %}
+  {% macro ratio(x) -%}
+    {{ '%g%%'|format((x*100)|round(1)) if x is number else '—' }}
+  {%- endmacro %}
+  {% macro percent(x) -%}
+    {{ '%.2f%%'|format(x*100) if x is number else '—' }}
+  {%- endmacro %}
+  {% macro change(x) -%}
+    {% if x is number %}<span class="{{ 'up' if x > 0 else 'down' if x < 0 }}">{{ '+' if x > 0 }}{{ '%.2f%%'|format(x*100) }}</span>{% else %}—{% endif %}
+  {%- endmacro %}
+  {% set m = data.market %}
+  {% set chosen = data.stages.continuous.accounts|selectattr('id','equalto',data.choice)|first %}
+    <section id="signal" aria-labelledby="title">
+      <div class="section-head">
+        <h1 id="title">市场风格与仓位</h1>
+        <p><time datetime="{{ data.as_of }}">{{ data.as_of }}</time> 盘后信号</p>
+      </div>
+      <div class="signal-band">
+        <div class="allocation">
+          <div>模型目标仓位</div>
+          <strong>{{ ratio(m.target) }}</strong><b>{{ m.style }}</b>
+          <p>收盘模拟持仓 {{ ratio(m.exposure) }}</p>
+        </div>
+        <div class="gauge">
+          <div>牛熊评分</div>
+          <strong>{{ score(m.bull) }}</strong><b>{{ m.mode }}</b>
+          <div class="rail regime" aria-hidden="true"><i style="left:{{ m.bull|float }}%"></i></div>
+          <p>低于 35 偏熊，65 起偏牛</p>
+        </div>
+        <div class="gauge">
+          <div>短线热度</div>
+          <strong>{{ score(m.short) }}</strong><b>{{ '热度达标' if m.short >= 70 else '未达标' }}</b>
+          <div class="rail heat" aria-hidden="true"><i style="left:{{ m.short|float }}%"></i></div>
+          <p>70 分起考虑短线接力</p>
+        </div>
+        <div class="reason">
+          <b>{{ '压力日' if m.pressure else '非压力日' }}</b>
+          <p>{{ m.reason }}</p>
+        </div>
+      </div>
+      <dl class="evidence">
+        <div><dt>沪深 300 近 60 日</dt><dd>{{ change(m.ret60) }}</dd></div>
+        <div><dt>站上 60 日线</dt><dd>{{ ratio(m.width) }}</dd></div>
+        <div><dt>4 只 ETF 总分</dt><dd>{{ '%g'|format(m.etf_total) if m.etf_total is number else '—' }}</dd></div>
+        <div><dt>成交额比 5 / 60</dt><dd>{{ '%.2f 倍'|format(m.amount_5_60) if m.amount_5_60 is number else '—' }}</dd></div>
+        <div><dt>连板数 / 最高</dt><dd>{{ m.lianban|int }} 只 / {{ m.height|int }} 板</dd></div>
+        <div><dt>近 5 日晋级率</dt><dd>{{ ratio(m.promotion) }}</dd></div>
+        <div><dt>炸板率</dt><dd>{{ ratio(m.broken_rate) }}</dd></div>
+      </dl>
+      <p class="note">
+        {% if data.choice in ('dynamic', 'trim') %}<b>入选策略按低波动排序，采用{{ chosen.label }}。</b>短线热度仅供观察，只有“动量与短线切换”和“底仓与短线切换”两组对照用它决定是否做短线。
+        {% else %}{{ chosen.label }}按收盘数据计算下个交易日的目标仓位。{% endif %}
+        {% if data.choice in ('trim', 'brake') %}扣除次日到期批次后，若按昨收估值仓位与目标相比仍超出 10 个百分点，次日收盘按买入先后尝试整批提前减仓。停牌、跌停可能延迟卖出。
+        {% else %}目标仓位只控制增仓，旧仓到期才尝试卖出，模拟仓位可能大幅滞后。{% endif %}
+        持仓来自三年连续模拟账户，不代表实盘。
+      </p>
+      <details class="note">
+        <summary>查看牛熊评分与风格判断依据</summary>
+        <p>牛熊满分 100 分。沪深 300 与 120 日均线的偏离占 20 分，20 日与 60 日均线的偏离占 15 分，指数 60 日涨跌幅占 15 分。个股站上 60 日线的比例和四只宽基 ETF 总分各占 25 分。</p>
+        <p>压力日或牛熊分低于 35 时优先防守。其他交易日需同时满足热度至少 70 分、连板至少 4 只、最高至少 3 板、晋级率至少 18%、炸板率不超过 35%，且中证 1000 ETF 近 20 日相对上证 50 ETF 落后不超过 2 个百分点，才判为短线。其余判为趋势。</p>
+      </details>
+    </section>
+
+  {% macro board(obj, preview) %}
+    <div id="{{ 'intraday' if preview else 'close' }}"{% if preview %} hidden{% endif %}>
+      {% if preview %}
+      <p class="notice"><b>{{ obj.date }} {{ obj.time }} 盘中预估</b>　观察 {{ obj.count }} 只股票。{{ obj.note }} 盘后信号保持不变。</p>
+      {% endif %}
+      <div class="boards">
+        <section class="panel">
+          {% set table_id = 'sectors-preview' if preview else 'sectors-close' %}
+          <div class="board-title">
+            <h3>主线行业趋势</h3>
+            {% if obj.sectors|length > 5 %}
+            <button aria-expanded="false" aria-controls="{{ table_id }}">查看全部 {{ obj.sectors|length }} 个行业</button>
+            {% endif %}
+          </div>
+          <div class="scroll">
+            <table id="{{ table_id }}" class="sectors" aria-label="行业强度排名">
+              <thead><tr><th>行业 / 样本</th><th>强度</th><th>5 日</th><th>20 日</th><th>5 日上涨占比</th><th>5 日领涨</th></tr></thead>
+              <tbody>
+              {% for item in obj.sectors %}
+                <tr data-item{% if loop.index > 5 %} hidden{% endif %}>
+                  <th scope="row">{{ item.name }} <small>{{ item.count }} 只</small></th>
+                  <td><b class="strength" style="--score:{{ item.score|float }}%">{{ score(item.score) }}</b></td>
+                  <td>{{ change(item.r5) }}</td><td>{{ change(item.r20) }}</td>
+                  <td>{{ ratio(item.breadth) }}</td><td>{{ item.leader }}</td>
+                </tr>
+              {% else %}<tr><td colspan="6" class="empty">本期没有符合样本要求的行业。</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <h3>短线高标{% if preview %}预估{% endif %}</h3>
+          <div class="scroll">
+            <table aria-label="连板个股">
+              <thead><tr><th>股票</th><th>连板</th><th>当日</th><th>5 日</th><th>行业</th></tr></thead>
+              <tbody>
+              {% for item in obj.leaders %}
+                <tr data-item>
+                  <th scope="row">{{ item.name }} <small>{{ item.code }}</small></th>
+                  <td><b>{{ item.streak }} 板</b></td><td>{{ change(item.r1) }}</td>
+                  <td>{{ change(item.r5) }}</td><td>{{ item.industry }}</td>
+                </tr>
+              {% else %}<tr><td colspan="5" class="empty">当前范围内没有连续两天涨停的个股。</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-note">按连板数、5 日涨幅依次排序。涨停不代表能成交。</p>
+        </section>
+      </div>
+    </div>
+  {% endmacro %}
+    <section id="market" aria-labelledby="market-heading">
+      <div class="section-head">
+        <h2 id="market-heading">行业与高标</h2>
+        {% if data.intraday %}
+        <div class="switch" role="group" aria-label="行情时点">
+          <button aria-pressed="true" aria-controls="close">{{ data.as_of[5:] }} 收盘</button>
+          <button aria-pressed="false" aria-controls="intraday">{{ data.intraday.date[5:] }} 盘中预估</button>
+        </div>
+        {% else %}<p>{{ data.as_of }} 收盘</p>{% endif %}
+      </div>
+      {{ board(data, false) }}
+      {% if data.intraday %}{{ board(data.intraday, true) }}{% endif %}
+      <details class="note">
+        <summary>行业覆盖 {{ data.coverage }} 只股票，查看评分口径和来源</summary>
+        <p>行业至少有 5 只可观察股票。5 日与 20 日收益按行业内个股等权平均。强度分由 5 日收益百分位、20 日收益百分位、5 日上涨占比按 40%、35%、25% 加权。{{ data.source }}</p>
+      </details>
+      <div class="picks">
+        <div><h3>模型观察名单</h3><p>{{ data.as_of }} 盘后</p></div>
+        {% for item in data.picks %}
+        <div>
+          <b>{{ item.name }} <small>{{ item.code }}</small></b>
+          <p>评分 {{ score(item.score) }}　20 日 {{ change(item.r20) }}</p>
+        </div>
+        {% else %}<p>当前没有入选股票。</p>{% endfor %}
+      </div>
+    </section>
+
+    <section id="results" aria-labelledby="results-heading">
+      <div class="section-head">
+        <h2 id="results-heading">回测表现</h2>
+        <div class="switch" role="group" aria-label="回测区间">
+          <button aria-pressed="false" aria-controls="selection">选择期</button>
+          <button aria-pressed="true" aria-controls="validation">复验期</button>
+          <button aria-pressed="false" aria-controls="continuous">三年连续</button>
+        </div>
+      </div>
+      {% for key in ['selection','validation','continuous'] %}
+      {% set stage = data.stages[key] %}
+      <div class="panel" id="{{ key }}"{% if key != 'validation' %} hidden{% endif %}>
+        <div class="period"><b>{{ stage.first }} 至 {{ stage.last }}</b>
+          <span>沪深 300 价格指数 {{ change(stage.benchmark.net_return) }}　最大回撤 {{ percent(stage.benchmark.max_drawdown) }}</span>
+        </div>
+        <div class="scroll">
+          <table aria-label="模拟账户比较">
+            <thead><tr><th>策略</th><th>净收益率</th><th>最大回撤</th><th>平均仓位</th><th>平仓胜率</th><th>平仓笔数</th><th>短线买入笔数</th><th>滑点 15 基点时净收益率</th></tr></thead>
+            <tbody>
+            {% for a in stage.accounts %}
+              <tr{% if a.id == data.choice %} class="selected"{% endif %}>
+                <th scope="row">{{ a.label }}{% if a.id == data.choice %} <small>当前模型</small>{% endif %}</th>
+                <td>{{ change(a.net_return) }}</td><td>{{ percent(a.max_drawdown) }}</td>
+                <td>{{ percent(a.avg_exposure) }}</td><td>{{ percent(a.trade_win) }}</td><td>{{ a.trades }}</td>
+                <td>{{ a.short_fills|default('—') }}</td><td>{{ change(a.stress) }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+      <p class="note">净收益已扣模拟费用和滑点。最大回撤按损失幅度列示。最后一列将单边滑点调至 15 个基点。短线买入按计划持有不超过 3 日的成交统计。探索性复验仍有样本偏差。</p>
+      {% if data.curve %}
+      <section class="panel plot">
+        <h3>三年连续净值</h3>
+        <div id="point">
+          <b id="day"></b><span class="key model">{{ chosen.label }} <b id="nav"></b></span>
+          <span class="key base">沪深 300 <b id="benchmark"></b></span>
+          <span>模拟仓位 <b id="exposure"></b></span><span>目标 <b id="target"></b></span>
+          <span>牛熊 <b id="bull"></b></span><span>短线 <b id="short"></b></span>
+        </div>
+        <div id="curve" tabindex="0" role="slider" aria-label="按左右方向键查看逐日净值" aria-valuemin="0">
+          <svg aria-hidden="true"></svg>
+        </div>
+        <p class="panel-note">点击曲线或按左右方向键复盘。此图始终展示三年连续账户，起始净值为 1，不随上表区间切换。</p>
+      </section>
+      {% endif %}
+    </section>
+    <footer>盘后数据截至 {{ data.as_of }}。历史回测不保证未来收益。榜单仅供研究，不构成投资建议。</footer>
+  {% endif %}
+  </main>
+  {% if data %}
+  <script id="data" type="application/json">{{ data|tojson }}</script>
+  {% if offline %}<script>{{ script|safe }}</script>{% else %}<script src="/static/adaptive.js"></script>{% endif %}
+  {% endif %}
+</body>
+</html>

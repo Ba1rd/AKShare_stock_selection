@@ -197,6 +197,19 @@ class DayPlan:
             raise ValueError("每个决定须含三个不同标的、有效持有期、仓位和额度")
 
 
+@dataclass(frozen=True)
+class TargetPlan(DayPlan):
+    """risk 为组合目标。按昨收估值补缺口，不提前支用当日卖出款。"""
+
+    daily_cap: float = 0.24
+    trim: bool = False
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.liquidity is None or not 0 < self.daily_cap <= 1:
+            raise ValueError("目标建仓须提供流动性约束与有效的每日上限")
+
+
 @dataclass
 class Position:
     i: int
@@ -215,6 +228,22 @@ def _yuan(items):
     return {k: int(v) / 100 for k, v in items.items()}
 
 
+def reduction_orders(lots, tape, t, plan, nav):
+    """只用昨收选出次日收盘减仓批次。先扣自然到期，再按先进先出整批退出。"""
+    if not isinstance(plan, TargetPlan) or not plan.trim:
+        return set()
+    remaining = [lot for lot in lots if t < lot.i + lot.h]
+    surplus = sum(_mark(lot, tape, t - 1) for lot in remaining) - nav * plan.risk
+    orders = set()
+    if surplus > .10 * nav:
+        for lot in remaining:
+            orders.add((lot.i, lot.j))
+            surplus -= _mark(lot, tape, t - 1)
+            if surplus <= 0:
+                break
+    return orders
+
+
 def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000.0):
     """first 是首个信号日，last 是最后一个净值日（含）。缺计划时不买入。"""
     last = len(tape.dates) - 1 if last is None else last
@@ -228,6 +257,7 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
     for t in range(first + 1, last + 1):
         day = tape.dates[t]
         plan = plans.get(t - 1)
+        reductions = reduction_orders(lots, tape, t, plan, nav)
         changes = 0
         used = Counter()
         for lot in lots:
@@ -237,8 +267,15 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
                 lot.factor *= int(tape.close[t - 1, j]) / int(tape.pre[t, j])
                 changes += 1
         traded = 0
+        budget_total = 0
         if plan and plan.risk > 0 and cash > 0:
-            equal = min(cash, nav * plan.risk / plan.h) / 3
+            if isinstance(plan, TargetPlan):
+                gap = nav * plan.risk - (nav - cash)
+                budget_total = min(cash, nav * plan.daily_cap, max(0, gap))
+            else:
+                budget_total = min(cash, nav * plan.risk / plan.h)
+        if budget_total > 0:
+            equal = budget_total / 3
             for slot, s in enumerate(plan.names):
                 j = where[s]
                 budget = equal
@@ -284,7 +321,8 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
         for lot in lots:
             i, j = lot.i, lot.j
             dead = bool(tape.dead[t, j])
-            if not dead and t < i + lot.h:
+            reduce = not dead and (i, j) in reductions
+            if not dead and not reduce and t < i + lot.h:
                 keep.append(lot)
                 continue
             s = tape.symbols[j]
@@ -300,6 +338,8 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
                 reason=reason,
                 h=lot.h,
             )
+            if reduce:
+                item["reduce_signal"] = tape.dates[t - 1]
             events.append(item)
             if reason != "filled" and not dead:
                 keep.append(lot)
@@ -315,6 +355,7 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
                 {
                     "symbol": s,
                     "signal": tape.dates[i],
+                    **({"reduce_signal": tape.dates[t - 1]} if reduce else {}),
                     "buy": tape.dates[i + 1],
                     "sell": day,
                     "h": lot.h,

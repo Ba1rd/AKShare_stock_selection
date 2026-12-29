@@ -6,6 +6,7 @@
   <title>A 股量化研究台 · 股票筛选</title>
   <link rel="icon" href="/static/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/adaptive.brief.css">
   <script type="module" src="/static/app.js"></script>
 </head>
 <body>
@@ -26,6 +27,18 @@
     </div>
   </div></header>
   <main class="wrap">
+    {% if adaptive %}
+    {% set m = adaptive.market %}
+    <a class="market-brief" href="/adaptive">
+      <strong>自适应策略</strong>
+      <time datetime="{{ adaptive.as_of }}">{{ adaptive.as_of }} 盘后</time>
+      <span>牛熊 <b>{{ '%.1f'|format(m.bull) }} {{ m.mode }}</b></span>
+      <span>短线 <b>{{ '%.1f'|format(m.short) }}</b></span>
+      <span>风格 <b>{{ m.style }}</b></span>
+      <span>目标仓位 <b>{{ '%g'|format((m.target*100)|round(1)) }}%</b></span>
+      <strong>查看看板 <span aria-hidden="true">›</span></strong>
+    </a>
+    {% endif %}
     <div class="toolbar">
       <h1 id="title">选股工作台</h1>
       <label class="control modelPicker">模型

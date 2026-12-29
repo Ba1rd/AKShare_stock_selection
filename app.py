@@ -1,8 +1,11 @@
 """Local-only AKShare screener. Neither market data nor selections are persisted on disk."""
+import json
 from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from math import isfinite
+from pathlib import Path
 from threading import Lock
 from time import monotonic
 from uuid import uuid4
@@ -20,6 +23,7 @@ from ranking import summarize_ranking
 
 app = Flask(__name__)
 app.config.update(MAX_CONTENT_LENGTH=8192, TRUSTED_HOSTS=["localhost", "127.0.0.1"])
+app.config["ADAPTIVE_PATH"] = Path(app.root_path) / "docs" / "v7-dashboard.json"
 # A single pool bounds vendor traffic even when several browser tabs refresh at once.
 workers = ThreadPoolExecutor(max_workers=3)
 evaluators = ThreadPoolExecutor(max_workers=3)
@@ -75,10 +79,72 @@ def get_snapshot(token):
         return snapshots.get(token)
 
 
+def _snapshot_number(raw):
+    # JSON.parse in the offline dashboard rejects NaN and Infinity.
+    value = float(raw)
+    if not isfinite(value):
+        raise ValueError("无效的快照数值")
+    return value
+
+
+def _valid_dashboard(data):
+    def fields(obj, text=(), numbers=()):
+        return (isinstance(obj, dict)
+                and all(isinstance(obj.get(k), str) and obj[k] for k in text)
+                and all(type(obj.get(k)) in (float, int) for k in numbers))
+
+    def rows(items, *args):
+        return isinstance(items, list) and all(fields(row, *args) for row in items)
+
+    def board(obj):
+        return (rows(obj.get("sectors"), ("name", "leader"), ("score", "count", "r5", "r20", "breadth"))
+                and rows(obj.get("leaders"), ("name", "code", "industry"), ("streak", "r1", "r5")))
+
+    if not fields(data, ("as_of", "choice")) or not board(data):
+        return False
+    if "intraday" in data:
+        preview = data["intraday"]
+        if not fields(preview, ("date", "time"), ("count",)) or not board(preview):
+            return False
+    for key in ("selection", "validation", "continuous"):
+        stage = data["stages"][key]
+        if (not fields(stage, ("first", "last"))
+                or not fields(stage.get("benchmark"), numbers=("net_return", "max_drawdown"))
+                or not rows(stage.get("accounts"), ("id", "label"),
+                            ("net_return", "max_drawdown", "avg_exposure", "trades", "stress"))
+                or sum(a["id"] == data["choice"] for a in stage["accounts"]) != 1):
+            return False
+    market = data["market"]
+    return (fields(market, ("mode", "style", "reason"),
+                   ("bull", "short", "target", "exposure", "height", "lianban",
+                    "ret60", "width", "etf_total", "amount_5_60"))
+            and isinstance(market.get("pressure"), bool)
+            and rows(data["picks"], ("name", "code"), ("score", "r20"))
+            and rows(data["curve"], ("date",), ("nav", "benchmark", "bull", "short", "target", "exposure"))
+            and bool(data["curve"]) and data["curve"][-1]["date"] == data["as_of"])
+
+
+def _adaptive_snapshot():
+    """Keep the independent screener available during a snapshot refresh."""
+    try:
+        data = json.loads(app.config["ADAPTIVE_PATH"].read_text(encoding="utf8"),
+                          parse_constant=_snapshot_number, parse_float=_snapshot_number)
+        return data if _valid_dashboard(data) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 @app.get("/")
 def index():
     return render_template("index.html", last_close=latest_close_date().isoformat(),
+                           adaptive=_adaptive_snapshot(),
                            prefixes=SUPPORTED_PREFIXES, models=MODEL_NAMES, default_model=DEFAULT_MODEL)
+
+
+@app.get("/adaptive")
+def adaptive_page():
+    data = _adaptive_snapshot()
+    return render_template("adaptive.html", data=data, offline=False), 200 if data else 503
 
 
 @app.get("/rotation")

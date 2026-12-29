@@ -15,6 +15,7 @@ def audit(run):
     flow = Counter()
     buys = {}
     closed = {}
+    prior = {b['date']: a['date'] for a, b in zip(run.daily, run.daily[1:])}
     for row in run.events:
         if row["reason"] != "filled" and row["side"] != "writeoff":
             continue
@@ -32,15 +33,18 @@ def audit(run):
         else:
             if k not in buys or row["date"] <= buys[k][0] or row["shares"] != buys[k][2]:
                 raise ValueError("违反 T+1 或数量不符")
-            closed[k] = (buys.pop(k)[1], net)
+            reduction = row.get("reduce_signal")
+            if reduction is not None and reduction != prior.get(row["date"]):
+                raise ValueError("提前减仓时点错误")
+            closed[k] = (buys.pop(k)[1], net, reduction)
     realized = 0
     for trade in run.trades:
         key = trade["signal"], trade["symbol"]
         amounts = cents(trade["debit"]), cents(trade["credit"])
         if (
-            closed.pop(key, None) != amounts
+            closed.pop(key, None) != (*amounts, trade.get("reduce_signal"))
             or cents(trade["pnl"]) != amounts[1] - amounts[0]
-            or (trade["held"] < trade["h"] and trade["reason"] != "delisted")
+            or (trade["held"] < trade["h"] and trade["reason"] != "delisted" and not trade.get("reduce_signal"))
             or abs(trade["return"] - (amounts[1] / amounts[0] - 1)) > 1e-12
         ):
             raise ValueError("平仓记录不一致")
