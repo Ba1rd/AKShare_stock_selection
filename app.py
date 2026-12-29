@@ -24,6 +24,7 @@ from ranking import summarize_ranking
 app = Flask(__name__)
 app.config.update(MAX_CONTENT_LENGTH=8192, TRUSTED_HOSTS=["localhost", "127.0.0.1"])
 app.config["ADAPTIVE_PATH"] = Path(app.root_path) / "docs" / "v7-dashboard.json"
+app.config["PORTFOLIO_PATH"] = Path(app.root_path) / "docs" / "v8-dashboard.json"
 # A single pool bounds vendor traffic even when several browser tabs refresh at once.
 workers = ThreadPoolExecutor(max_workers=3)
 evaluators = ThreadPoolExecutor(max_workers=3)
@@ -87,15 +88,72 @@ def _snapshot_number(raw):
     return value
 
 
+def fields(obj, text=(), numbers=()):
+    return (isinstance(obj, dict)
+            and all(isinstance(obj.get(k), str) and obj[k] for k in text)
+            and all(type(obj.get(k)) in (float, int) for k in numbers))
+
+
+def rows(items, *args):
+    return isinstance(items, list) and all(fields(row, *args) for row in items)
+
+
+def _valid_portfolio(data):
+    if not (fields(data, ("as_of", "choice")) and isinstance(data.get("qualified"), bool)
+            and fields(data["market"], ("mode", "style"), ("bull", "short"))
+            and isinstance(data["market"].get("pressure"), bool)
+            and rows(data["curve"], ("date",), ("nav", "fixed", "benchmark", "core", "satellite"))
+            and data["curve"] and data["curve"][-1]["date"] == data["as_of"]
+            and rows(data["sectors"], ("name",), ("score", "r5", "r20", "breadth", "count"))
+            and rows(data["sleeves"], ("id", "label"), ("weight", "nav", "exposure", "target", "h"))
+            and sorted(s["id"] for s in data["sleeves"]) == ["core", "satellite"]):
+        return False
+    for sleeve in data["sleeves"]:
+        if (not rows(sleeve["picks"], ("name", "code", "industry"), ("score",))
+                or any(p.get("sector") is not None and type(p["sector"]) not in (float, int)
+                       for p in sleeve["picks"])):
+            return False
+    for key in ("selection", "validation", "continuous"):
+        stage = data["stages"][key]
+        if (not fields(stage, ("first", "last"))
+                or not fields(stage["benchmark"], numbers=("net_return", "max_drawdown"))
+                or not rows(stage["accounts"], ("id", "label"),
+                            ("net_return", "max_drawdown", "avg_exposure", "stress", "excess", "trades"))):
+            return False
+        ids = [a["id"] for a in stage["accounts"]]
+        if len(set(ids)) != len(ids) or "fixed" not in ids or data["choice"] not in ids:
+            return False
+    return True
+
+
+@app.get("/portfolio")
+def portfolio_page():
+    try:
+        data = json.loads(app.config["PORTFOLIO_PATH"].read_text(encoding="utf8"),
+                          parse_constant=_snapshot_number, parse_float=_snapshot_number)
+        if not _valid_portfolio(data):
+            data = None
+    except (OSError, ValueError, KeyError, TypeError):
+        data = None
+    # A failed publication must not prevent users from opening the live panel.
+    return render_template("portfolio.html", data=data, offline=False), 200 if data else 503
+
+
+@app.get("/api/live")
+def live_quotes():
+    try:
+        from research.rotation import live
+        data = live.snapshot()
+        response = app.response_class(json.dumps(data, allow_nan=False, ensure_ascii=False),
+                                      status=200 if data["ok"] else 503, mimetype="application/json")
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError):
+        response = jsonify(ok=False, stale=True, message="行情暂不可用，请稍后重试。")
+        response.status_code = 503
+    response.cache_control.no_store = True
+    return response
+
+
 def _valid_dashboard(data):
-    def fields(obj, text=(), numbers=()):
-        return (isinstance(obj, dict)
-                and all(isinstance(obj.get(k), str) and obj[k] for k in text)
-                and all(type(obj.get(k)) in (float, int) for k in numbers))
-
-    def rows(items, *args):
-        return isinstance(items, list) and all(fields(row, *args) for row in items)
-
     def board(obj):
         return (rows(obj.get("sectors"), ("name", "leader"), ("score", "count", "r5", "r20", "breadth"))
                 and rows(obj.get("leaders"), ("name", "code", "industry"), ("streak", "r1", "r5")))

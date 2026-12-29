@@ -1,0 +1,242 @@
+{
+  "hashes": {
+    "selection-daily.csv": "dc6fcab33fbe76f67b78fa57a4e0da09c6d216695a4cccc2134fc0d9cbd1b29d",
+    "selection-events.csv": "c5c63311d5bbdefcd897ccca394bd8dc8e10d79fc25b7584ad8fe51a55d5151a",
+    "selection-trades.csv": "2443164a656aa02ef5b2f5dfb0e96470d54507c9fa524667d8cb7f109fc5ea2f",
+    "validation-daily.csv": "5e24a42e6a7e61bf2e225e4d8a6f610058b120824034227bd885eccc6a02376f",
+    "validation-events.csv": "fc3e3a17c6959fa5fe64773f0759c23eee9256f9db7cacf15c0f26296f76ef68",
+    "validation-trades.csv": "f12ce3910123fae5a44be1ada6cd3e6d8bfa5cd5a69be850591fc44e3f5e2014",
+    "continuous-daily.csv": "a8f805e040c32b5024725934f85307af3c7df1f5ad4a57a10a22597e1190f8da",
+    "continuous-events.csv": "b27419c8062a5a897e090b1a0169931bd2b33695a3a3c2c714228a3196deac2d",
+    "continuous-trades.csv": "c58378dd4d8d38a3c59c72506d917e1f675e01d77c6609bb5bd582d583747f37",
+    "signals.csv": "f3acab04e42e36ee9cfa30c8b101e0f6d7df983800678712d9c4af903b75d385"
+  },
+  "paired": {
+    "selection": {
+      "difference": 0.01114180000000009,
+      "days": 485,
+      "block": 20,
+      "draws": 2000,
+      "ci": [
+        -0.12804349138348808,
+        0.1487841360594637
+      ]
+    },
+    "validation": {
+      "difference": 0.006954550000000115,
+      "days": 239,
+      "block": 20,
+      "draws": 2000,
+      "ci": [
+        -0.06453428413800648,
+        0.06165946988320938
+      ]
+    },
+    "continuous": {
+      "difference": -0.03854415000000011,
+      "days": 724,
+      "block": 20,
+      "draws": 2000,
+      "ci": [
+        -0.22119525684138014,
+        0.1169494432214179
+      ]
+    }
+  },
+  "rotation": [
+    {
+      "stage": "selection",
+      "shift": 0,
+      "model": "fixed",
+      "net_return": 0.3992361899999999,
+      "max_drawdown": 0.07216730192266574,
+      "avg_exposure": 0.7020319073420088
+    },
+    {
+      "stage": "selection",
+      "shift": 0,
+      "model": "sector_cautious",
+      "net_return": 0.41037798999999997,
+      "max_drawdown": 0.05780203995642075,
+      "avg_exposure": 0.6983628242783215
+    },
+    {
+      "stage": "selection",
+      "shift": 1,
+      "model": "fixed",
+      "net_return": 0.3522680200000001,
+      "max_drawdown": 0.08847471253259387,
+      "avg_exposure": 0.70251500454062
+    },
+    {
+      "stage": "selection",
+      "shift": 1,
+      "model": "sector_cautious",
+      "net_return": 0.43037506999999997,
+      "max_drawdown": 0.05458116292916415,
+      "avg_exposure": 0.6981300139973224
+    },
+    {
+      "stage": "selection",
+      "shift": 2,
+      "model": "fixed",
+      "net_return": 0.37898089999999995,
+      "max_drawdown": 0.06954344328747508,
+      "avg_exposure": 0.7021789186173913
+    },
+    {
+      "stage": "selection",
+      "shift": 2,
+      "model": "sector_cautious",
+      "net_return": 0.42561954,
+      "max_drawdown": 0.054949498174088784,
+      "avg_exposure": 0.6978926265287868
+    },
+    {
+      "stage": "selection",
+      "shift": 3,
+      "model": "fixed",
+      "net_return": 0.40445993999999996,
+      "max_drawdown": 0.09072891800701388,
+      "avg_exposure": 0.7024535471972108
+    },
+    {
+      "stage": "selection",
+      "shift": 3,
+      "model": "sector_cautious",
+      "net_return": 0.34707832000000005,
+      "max_drawdown": 0.060731354855000474,
+      "avg_exposure": 0.6999034535473149
+    },
+    {
+      "stage": "validation",
+      "shift": 0,
+      "model": "fixed",
+      "net_return": 0.02788536999999991,
+      "max_drawdown": 0.10459076956477387,
+      "avg_exposure": 0.7015877629511326
+    },
+    {
+      "stage": "validation",
+      "shift": 0,
+      "model": "sector_cautious",
+      "net_return": 0.034839920000000024,
+      "max_drawdown": 0.07945448896467422,
+      "avg_exposure": 0.6386128915461583
+    },
+    {
+      "stage": "validation",
+      "shift": 1,
+      "model": "fixed",
+      "net_return": 0.06477226999999997,
+      "max_drawdown": 0.10164997860886615,
+      "avg_exposure": 0.7016162272380454
+    },
+    {
+      "stage": "validation",
+      "shift": 1,
+      "model": "sector_cautious",
+      "net_return": 0.020494400000000024,
+      "max_drawdown": 0.1040538195550007,
+      "avg_exposure": 0.6368656873986196
+    },
+    {
+      "stage": "validation",
+      "shift": 2,
+      "model": "fixed",
+      "net_return": 0.0320672500000001,
+      "max_drawdown": 0.08011430345415027,
+      "avg_exposure": 0.7015689910499848
+    },
+    {
+      "stage": "validation",
+      "shift": 2,
+      "model": "sector_cautious",
+      "net_return": 0.024214210000000014,
+      "max_drawdown": 0.07987584718644425,
+      "avg_exposure": 0.6373340001085759
+    },
+    {
+      "stage": "validation",
+      "shift": 3,
+      "model": "fixed",
+      "net_return": 0.015986040000000035,
+      "max_drawdown": 0.09685722406238684,
+      "avg_exposure": 0.6997395888970867
+    },
+    {
+      "stage": "validation",
+      "shift": 3,
+      "model": "sector_cautious",
+      "net_return": 0.024537680000000117,
+      "max_drawdown": 0.07552979745739252,
+      "avg_exposure": 0.6367632806137377
+    },
+    {
+      "stage": "continuous",
+      "shift": 0,
+      "model": "fixed",
+      "net_return": 0.48326979000000003,
+      "max_drawdown": 0.09219603946293753,
+      "avg_exposure": 0.7029609959911738
+    },
+    {
+      "stage": "continuous",
+      "shift": 0,
+      "model": "sector_cautious",
+      "net_return": 0.4447256399999999,
+      "max_drawdown": 0.1072073038506336,
+      "avg_exposure": 0.6792980907433877
+    },
+    {
+      "stage": "continuous",
+      "shift": 1,
+      "model": "fixed",
+      "net_return": 0.45934319999999995,
+      "max_drawdown": 0.09486547791298527,
+      "avg_exposure": 0.7030904198152181
+    },
+    {
+      "stage": "continuous",
+      "shift": 1,
+      "model": "sector_cautious",
+      "net_return": 0.4579216100000001,
+      "max_drawdown": 0.10594281685308471,
+      "avg_exposure": 0.68012489678196
+    },
+    {
+      "stage": "continuous",
+      "shift": 2,
+      "model": "fixed",
+      "net_return": 0.43512733000000003,
+      "max_drawdown": 0.09501580210715854,
+      "avg_exposure": 0.7028720250900373
+    },
+    {
+      "stage": "continuous",
+      "shift": 2,
+      "model": "sector_cautious",
+      "net_return": 0.4609671499999999,
+      "max_drawdown": 0.09125939475168676,
+      "avg_exposure": 0.6802912940867583
+    },
+    {
+      "stage": "continuous",
+      "shift": 3,
+      "model": "fixed",
+      "net_return": 0.4277399799999999,
+      "max_drawdown": 0.12051603205228612,
+      "avg_exposure": 0.7027962799236308
+    },
+    {
+      "stage": "continuous",
+      "shift": 3,
+      "model": "sector_cautious",
+      "net_return": 0.3704753500000002,
+      "max_drawdown": 0.10931000874807417,
+      "avg_exposure": 0.6816676881899459
+    }
+  ],
+  "snapshot": "bf33bd368888dcc6233c77dccd9a754c8faf14f4759e160180d4644211cede4c",
+  "selection": "9aeb3437c2148df1a6356889ce8d124e29f59c2c136186468b155f444a44b680"
+}

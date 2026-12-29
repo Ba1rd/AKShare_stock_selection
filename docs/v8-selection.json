@@ -1,0 +1,1128 @@
+{
+  "panel": "c6a51b0e85e3ce05395df96f65eea37ae05755cde0e85d178eb5a6643c6804ff",
+  "history": "3affaa2fd03e1ef13e863d676c2f1e0a08043bb74f4ce3f0bad1c2b1e34ead3a",
+  "choice": "sector_cautious",
+  "eligible": true,
+  "selection": {
+    "first": "2024-01-02",
+    "last": "2025-12-31",
+    "benchmark": {
+      "net_return": 0.3494000483808446,
+      "day_win": 0.5237113402061856,
+      "max_drawdown": 0.1566363572284486
+    },
+    "accounts": [
+      {
+        "id": "fixed",
+        "label": "固定目标 75%",
+        "days": 485,
+        "initial": 1000000,
+        "final": 1399236.19,
+        "net_return": 0.3992361899999999,
+        "max_drawdown": 0.07216730192266574,
+        "day_win": 0.5237113402061856,
+        "trades": 814,
+        "trade_win": 0.5257985257985258,
+        "mean_trade": 0.01491648176483398,
+        "avg_exposure": 0.7020319073420088,
+        "open_count": 37,
+        "buy_rejected": 502,
+        "sell_deferred": 0,
+        "adjustments": 108,
+        "fees": 25725.33,
+        "commission": 14304.68,
+        "stamp": 10978.41,
+        "transfer": 442.24,
+        "slippage": 22093.11,
+        "turnover": 17.866074460546518,
+        "writeoffs": 0,
+        "buy_filled": 851,
+        "attempts": 1353,
+        "reasons": {
+          "filled": 851,
+          "lot_size": 501,
+          "limit_up": 1
+        },
+        "fill_rate": 0.6289726533628973,
+        "final_exposure": 0.5139919730063586,
+        "yearly": {
+          "2024": {
+            "net_return": 0.3178971799999999,
+            "days": 242,
+            "day_win": 0.5206611570247934,
+            "max_drawdown": 0.07216730192266574
+          },
+          "2025": {
+            "net_return": 0.061718782947847384,
+            "days": 243,
+            "day_win": 0.5267489711934157,
+            "max_drawdown": 0.05598849524816485
+          }
+        },
+        "stress": 0.3497769199999998,
+        "stress_dd": 0.07668474692322302,
+        "excess": 0.0
+      },
+      {
+        "id": "split",
+        "label": "分仓低波动",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1375810.3,
+        "net_return": 0.37581030000000015,
+        "max_drawdown": 0.06894642548486019,
+        "day_win": 0.5237113402061856,
+        "trades": 1486,
+        "trade_win": 0.5201884253028264,
+        "mean_trade": 0.016378960217934252,
+        "avg_exposure": 0.6816733544113198,
+        "open_count": 64,
+        "buy_rejected": 922,
+        "sell_deferred": 0,
+        "adjustments": 195,
+        "fees": 30287.98,
+        "commission": 19225.88,
+        "stamp": 10633.01,
+        "transfer": 429.09,
+        "slippage": 21440.52,
+        "yearly": {
+          "2024": {
+            "net_return": 0.3061429499999999,
+            "days": 242,
+            "day_win": 0.512396694214876,
+            "max_drawdown": 0.06894642548486019
+          },
+          "2025": {
+            "net_return": 0.053338227641928526,
+            "days": 243,
+            "day_win": 0.5349794238683128,
+            "max_drawdown": 0.05477244278660298
+          }
+        },
+        "stress": 0.3312046000000002,
+        "stress_dd": 0.07374053430463567,
+        "excess": -0.023425889999999727
+      },
+      {
+        "id": "pull",
+        "label": "低波动与回调",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1355508.86,
+        "net_return": 0.35550886000000004,
+        "max_drawdown": 0.06933023139420436,
+        "day_win": 0.5319587628865979,
+        "trades": 1464,
+        "trade_win": 0.5095628415300546,
+        "mean_trade": 0.013270280391162272,
+        "avg_exposure": 0.6827013862723204,
+        "open_count": 62,
+        "buy_rejected": 934,
+        "sell_deferred": 4,
+        "adjustments": 179,
+        "fees": 29940.03,
+        "commission": 18995.88,
+        "stamp": 10519.77,
+        "transfer": 424.38,
+        "slippage": 21214.57,
+        "yearly": {
+          "2024": {
+            "net_return": 0.27886126999999994,
+            "days": 242,
+            "day_win": 0.5247933884297521,
+            "max_drawdown": 0.06933023139420436
+          },
+          "2025": {
+            "net_return": 0.05993424916214729,
+            "days": 243,
+            "day_win": 0.5390946502057613,
+            "max_drawdown": 0.054525578055859
+          }
+        },
+        "stress": 0.30798385000000006,
+        "stress_dd": 0.07540619330437714,
+        "excess": -0.04372732999999984
+      },
+      {
+        "id": "growth",
+        "label": "低波动与动量",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1357284.49,
+        "net_return": 0.35728449000000007,
+        "max_drawdown": 0.0677084022113964,
+        "day_win": 0.5402061855670103,
+        "trades": 1481,
+        "trade_win": 0.5199189736664416,
+        "mean_trade": 0.014770906593025285,
+        "avg_exposure": 0.6819761547074988,
+        "open_count": 67,
+        "buy_rejected": 903,
+        "sell_deferred": 0,
+        "adjustments": 196,
+        "fees": 30132.07,
+        "commission": 19190.88,
+        "stamp": 10516.67,
+        "transfer": 424.52,
+        "slippage": 21213.2,
+        "yearly": {
+          "2024": {
+            "net_return": 0.2786656299999999,
+            "days": 242,
+            "day_win": 0.5413223140495868,
+            "max_drawdown": 0.0677084022113964
+          },
+          "2025": {
+            "net_return": 0.06148508113102258,
+            "days": 243,
+            "day_win": 0.5390946502057613,
+            "max_drawdown": 0.056077068404505326
+          }
+        },
+        "stress": 0.3148603700000001,
+        "stress_dd": 0.07303159221491917,
+        "excess": -0.041951699999999814
+      },
+      {
+        "id": "invest",
+        "label": "提高核心仓利用率",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1413248.0,
+        "net_return": 0.41324800000000006,
+        "max_drawdown": 0.0817366600872328,
+        "day_win": 0.5443298969072164,
+        "trades": 1539,
+        "trade_win": 0.5074723846653671,
+        "mean_trade": 0.013085864168148172,
+        "avg_exposure": 0.7970228869350665,
+        "open_count": 67,
+        "buy_rejected": 911,
+        "sell_deferred": 4,
+        "adjustments": 192,
+        "fees": 33981.44,
+        "commission": 20885.82,
+        "stamp": 12587.21,
+        "transfer": 508.41,
+        "slippage": 25414.54,
+        "yearly": {
+          "2024": {
+            "net_return": 0.32585879000000006,
+            "days": 242,
+            "day_win": 0.5330578512396694,
+            "max_drawdown": 0.0817366600872328
+          },
+          "2025": {
+            "net_return": 0.0659114007156072,
+            "days": 243,
+            "day_win": 0.5555555555555556,
+            "max_drawdown": 0.06151424315707099
+          }
+        },
+        "stress": 0.3480605400000001,
+        "stress_dd": 0.08906359338323666,
+        "excess": 0.01401181000000018
+      },
+      {
+        "id": "sector",
+        "label": "行业强度与低波动",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1339043.77,
+        "net_return": 0.33904376999999997,
+        "max_drawdown": 0.07336271957123675,
+        "day_win": 0.5257731958762887,
+        "trades": 1502,
+        "trade_win": 0.4973368841544607,
+        "mean_trade": 0.012549445912413673,
+        "avg_exposure": 0.6829023330950301,
+        "open_count": 68,
+        "buy_rejected": 863,
+        "sell_deferred": 1,
+        "adjustments": 188,
+        "fees": 30326.72,
+        "commission": 19406.24,
+        "stamp": 10496.75,
+        "transfer": 423.73,
+        "slippage": 21176.09,
+        "yearly": {
+          "2024": {
+            "net_return": 0.2822867600000001,
+            "days": 242,
+            "day_win": 0.5330578512396694,
+            "max_drawdown": 0.07336271957123675
+          },
+          "2025": {
+            "net_return": 0.044262338012442726,
+            "days": 243,
+            "day_win": 0.5185185185185185,
+            "max_drawdown": 0.05438003586654838
+          }
+        },
+        "stress": 0.29768355000000013,
+        "stress_dd": 0.07811189650468542,
+        "excess": -0.06019241999999991
+      },
+      {
+        "id": "sector_dip",
+        "label": "行业强度与回调",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1343333.35,
+        "net_return": 0.3433333500000002,
+        "max_drawdown": 0.07273070836446915,
+        "day_win": 0.5237113402061856,
+        "trades": 1528,
+        "trade_win": 0.5117801047120419,
+        "mean_trade": 0.014520987601653863,
+        "avg_exposure": 0.6830487400294709,
+        "open_count": 65,
+        "buy_rejected": 873,
+        "sell_deferred": 3,
+        "adjustments": 192,
+        "fees": 30573.92,
+        "commission": 19650.9,
+        "stamp": 10499.37,
+        "transfer": 423.65,
+        "slippage": 21177.94,
+        "yearly": {
+          "2024": {
+            "net_return": 0.27520476000000005,
+            "days": 242,
+            "day_win": 0.5206611570247934,
+            "max_drawdown": 0.07273070836446915
+          },
+          "2025": {
+            "net_return": 0.053425608292114735,
+            "days": 243,
+            "day_win": 0.5267489711934157,
+            "max_drawdown": 0.05203138514006167
+          }
+        },
+        "stress": 0.29954137999999997,
+        "stress_dd": 0.07749895277326768,
+        "excess": -0.055902839999999676
+      },
+      {
+        "id": "sector_trend",
+        "label": "行业强度与动量",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1299457.25,
+        "net_return": 0.2994572499999999,
+        "max_drawdown": 0.0749916371819358,
+        "day_win": 0.534020618556701,
+        "trades": 1526,
+        "trade_win": 0.48230668414154654,
+        "mean_trade": 0.009859605424614634,
+        "avg_exposure": 0.6831640070378284,
+        "open_count": 63,
+        "buy_rejected": 871,
+        "sell_deferred": 5,
+        "adjustments": 175,
+        "fees": 30294.35,
+        "commission": 19621.04,
+        "stamp": 10258.93,
+        "transfer": 414.38,
+        "slippage": 20702.97,
+        "yearly": {
+          "2024": {
+            "net_return": 0.25268219000000003,
+            "days": 242,
+            "day_win": 0.5330578512396694,
+            "max_drawdown": 0.0749916371819358
+          },
+          "2025": {
+            "net_return": 0.037339925779578564,
+            "days": 243,
+            "day_win": 0.5349794238683128,
+            "max_drawdown": 0.0631799834242075
+          }
+        },
+        "stress": 0.26022217999999997,
+        "stress_dd": 0.08232732520853314,
+        "excess": -0.09977893999999998
+      },
+      {
+        "id": "sector_invest",
+        "label": "高仓位与强行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1396782.91,
+        "net_return": 0.39678291,
+        "max_drawdown": 0.08566448924843006,
+        "day_win": 0.5257731958762887,
+        "trades": 1577,
+        "trade_win": 0.49587824984147116,
+        "mean_trade": 0.012403755372583265,
+        "avg_exposure": 0.7975340521479533,
+        "open_count": 73,
+        "buy_rejected": 840,
+        "sell_deferred": 1,
+        "adjustments": 201,
+        "fees": 34368.13,
+        "commission": 21296.18,
+        "stamp": 12564.19,
+        "transfer": 507.76,
+        "slippage": 25376.06,
+        "yearly": {
+          "2024": {
+            "net_return": 0.32928428,
+            "days": 242,
+            "day_win": 0.5206611570247934,
+            "max_drawdown": 0.08566448924843006
+          },
+          "2025": {
+            "net_return": 0.05077817515452754,
+            "days": 243,
+            "day_win": 0.5308641975308642,
+            "max_drawdown": 0.06135583729313343
+          }
+        },
+        "stress": 0.33776023999999993,
+        "stress_dd": 0.09169782747863942,
+        "excess": -0.002453279999999891
+      },
+      {
+        "id": "sector_long",
+        "label": "长持核心与强行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1392240.04,
+        "net_return": 0.3922400400000001,
+        "max_drawdown": 0.125924283408139,
+        "day_win": 0.5443298969072164,
+        "trades": 920,
+        "trade_win": 0.5141304347826087,
+        "mean_trade": 0.022545100355608562,
+        "avg_exposure": 0.7895673244298902,
+        "open_count": 67,
+        "buy_rejected": 933,
+        "sell_deferred": 1,
+        "adjustments": 176,
+        "fees": 17160.72,
+        "commission": 11638.85,
+        "stamp": 5304.07,
+        "transfer": 217.8,
+        "slippage": 10868.88,
+        "yearly": {
+          "2024": {
+            "net_return": 0.29508234,
+            "days": 242,
+            "day_win": 0.5537190082644629,
+            "max_drawdown": 0.07018261779872348
+          },
+          "2025": {
+            "net_return": 0.07502048093714264,
+            "days": 243,
+            "day_win": 0.5349794238683128,
+            "max_drawdown": 0.0678540408480901
+          }
+        },
+        "stress": 0.37400377000000007,
+        "stress_dd": 0.12898651085693003,
+        "excess": -0.006996149999999757
+      },
+      {
+        "id": "sector_guard",
+        "label": "核心减仓与强行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1356460.43,
+        "net_return": 0.35646042999999983,
+        "max_drawdown": 0.09825086887157308,
+        "day_win": 0.5402061855670103,
+        "trades": 1004,
+        "trade_win": 0.5159362549800797,
+        "mean_trade": 0.022711549040342633,
+        "avg_exposure": 0.776924006208783,
+        "open_count": 93,
+        "buy_rejected": 937,
+        "sell_deferred": 1,
+        "adjustments": 210,
+        "fees": 17455.06,
+        "commission": 12176.51,
+        "stamp": 5069.66,
+        "transfer": 208.89,
+        "slippage": 10421.79,
+        "yearly": {
+          "2024": {
+            "net_return": 0.31393315,
+            "days": 242,
+            "day_win": 0.5454545454545454,
+            "max_drawdown": 0.07018261779872348
+          },
+          "2025": {
+            "net_return": 0.032366395504976886,
+            "days": 243,
+            "day_win": 0.5349794238683128,
+            "max_drawdown": 0.07818547693997979
+          }
+        },
+        "stress": 0.33564627,
+        "stress_dd": 0.10140286631999074,
+        "excess": -0.04277576000000005
+      },
+      {
+        "id": "sector_broad",
+        "label": "分散行业与长持核心",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1389401.84,
+        "net_return": 0.3894018400000001,
+        "max_drawdown": 0.13227618519595574,
+        "day_win": 0.5567010309278351,
+        "trades": 912,
+        "trade_win": 0.5219298245614035,
+        "mean_trade": 0.02218103051241336,
+        "avg_exposure": 0.7902000916202682,
+        "open_count": 65,
+        "buy_rejected": 952,
+        "sell_deferred": 2,
+        "adjustments": 176,
+        "fees": 16996.67,
+        "commission": 11548.49,
+        "stamp": 5233.27,
+        "transfer": 214.91,
+        "slippage": 10726.57,
+        "yearly": {
+          "2024": {
+            "net_return": 0.28134272000000005,
+            "days": 242,
+            "day_win": 0.5661157024793388,
+            "max_drawdown": 0.07053088599012614
+          },
+          "2025": {
+            "net_return": 0.08433272247412482,
+            "days": 243,
+            "day_win": 0.5473251028806584,
+            "max_drawdown": 0.06932050934819378
+          }
+        },
+        "stress": 0.369969,
+        "stress_dd": 0.13456400852827188,
+        "excess": -0.00983434999999977
+      },
+      {
+        "id": "sector_balanced",
+        "label": "分散行业与压力减仓",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1353622.23,
+        "net_return": 0.35362223000000004,
+        "max_drawdown": 0.10569685921796446,
+        "day_win": 0.5360824742268041,
+        "trades": 996,
+        "trade_win": 0.5230923694779116,
+        "mean_trade": 0.02237952081994489,
+        "avg_exposure": 0.7775086501142286,
+        "open_count": 91,
+        "buy_rejected": 956,
+        "sell_deferred": 2,
+        "adjustments": 210,
+        "fees": 17291.01,
+        "commission": 12086.15,
+        "stamp": 4998.86,
+        "transfer": 206.0,
+        "slippage": 10279.48,
+        "yearly": {
+          "2024": {
+            "net_return": 0.30019353000000004,
+            "days": 242,
+            "day_win": 0.5454545454545454,
+            "max_drawdown": 0.07053088599012614
+          },
+          "2025": {
+            "net_return": 0.04109288253418697,
+            "days": 243,
+            "day_win": 0.5267489711934157,
+            "max_drawdown": 0.07973985995761723
+          }
+        },
+        "stress": 0.33161149999999995,
+        "stress_dd": 0.10803320901271085,
+        "excess": -0.04561395999999984
+      },
+      {
+        "id": "sector_light",
+        "label": "行业轻权重",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1373722.65,
+        "net_return": 0.37372264999999993,
+        "max_drawdown": 0.07094158516172666,
+        "day_win": 0.5216494845360825,
+        "trades": 1487,
+        "trade_win": 0.5252185608607935,
+        "mean_trade": 0.01686051214405888,
+        "avg_exposure": 0.6819938816347637,
+        "open_count": 65,
+        "buy_rejected": 908,
+        "sell_deferred": 1,
+        "adjustments": 194,
+        "fees": 30309.67,
+        "commission": 19241.41,
+        "stamp": 10639.21,
+        "transfer": 429.05,
+        "slippage": 21451.63,
+        "yearly": {
+          "2024": {
+            "net_return": 0.30230249,
+            "days": 242,
+            "day_win": 0.5165289256198347,
+            "max_drawdown": 0.07094158516172666
+          },
+          "2025": {
+            "net_return": 0.05484145238791638,
+            "days": 243,
+            "day_win": 0.5267489711934157,
+            "max_drawdown": 0.05414116961413473
+          }
+        },
+        "stress": 0.32573167999999986,
+        "stress_dd": 0.07709038390721357,
+        "excess": -0.025513539999999946
+      },
+      {
+        "id": "sector_cycle",
+        "label": "变持有期与强行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1368081.46,
+        "net_return": 0.36808145999999997,
+        "max_drawdown": 0.06746852308998408,
+        "day_win": 0.5298969072164949,
+        "trades": 1237,
+        "trade_win": 0.5092966855295069,
+        "mean_trade": 0.019034337172643703,
+        "avg_exposure": 0.7627856012128711,
+        "open_count": 67,
+        "buy_rejected": 952,
+        "sell_deferred": 1,
+        "adjustments": 195,
+        "fees": 24824.2,
+        "commission": 16214.1,
+        "stamp": 8273.87,
+        "transfer": 336.23,
+        "slippage": 16782.78,
+        "yearly": {
+          "2024": {
+            "net_return": 0.3281952800000001,
+            "days": 242,
+            "day_win": 0.5371900826446281,
+            "max_drawdown": 0.06651305693794574
+          },
+          "2025": {
+            "net_return": 0.030030358186485806,
+            "days": 243,
+            "day_win": 0.522633744855967,
+            "max_drawdown": 0.06071408415184243
+          }
+        },
+        "stress": 0.33685377000000005,
+        "stress_dd": 0.07233390993206068,
+        "excess": -0.03115472999999991
+      },
+      {
+        "id": "sector_cycle_light",
+        "label": "变持有期与轻行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1402760.34,
+        "net_return": 0.40276034000000016,
+        "max_drawdown": 0.06432887154208577,
+        "day_win": 0.5319587628865979,
+        "trades": 1222,
+        "trade_win": 0.5433715220949263,
+        "mean_trade": 0.02435989270076144,
+        "avg_exposure": 0.7609286440629086,
+        "open_count": 64,
+        "buy_rejected": 997,
+        "sell_deferred": 1,
+        "adjustments": 201,
+        "fees": 24807.15,
+        "commission": 16049.27,
+        "stamp": 8416.33,
+        "transfer": 341.55,
+        "slippage": 17058.32,
+        "yearly": {
+          "2024": {
+            "net_return": 0.34821101,
+            "days": 242,
+            "day_win": 0.5371900826446281,
+            "max_drawdown": 0.06432887154208577
+          },
+          "2025": {
+            "net_return": 0.040460528504362214,
+            "days": 243,
+            "day_win": 0.5267489711934157,
+            "max_drawdown": 0.058675273687313956
+          }
+        },
+        "stress": 0.3649019,
+        "stress_dd": 0.06745292734052744,
+        "excess": 0.0035241500000002812
+      },
+      {
+        "id": "sector_cycle_broad",
+        "label": "变持有期与行业分散",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1365243.26,
+        "net_return": 0.36524325999999996,
+        "max_drawdown": 0.07482341654065261,
+        "day_win": 0.534020618556701,
+        "trades": 1229,
+        "trade_win": 0.515052888527258,
+        "mean_trade": 0.018741320246315186,
+        "avg_exposure": 0.7632966515959138,
+        "open_count": 65,
+        "buy_rejected": 971,
+        "sell_deferred": 2,
+        "adjustments": 195,
+        "fees": 24660.15,
+        "commission": 16123.74,
+        "stamp": 8203.07,
+        "transfer": 333.34,
+        "slippage": 16640.47,
+        "yearly": {
+          "2024": {
+            "net_return": 0.3144556599999999,
+            "days": 242,
+            "day_win": 0.5537190082644629,
+            "max_drawdown": 0.06710192599109988
+          },
+          "2025": {
+            "net_return": 0.03863774301827738,
+            "days": 243,
+            "day_win": 0.51440329218107,
+            "max_drawdown": 0.06206897842411807
+          }
+        },
+        "stress": 0.332819,
+        "stress_dd": 0.07889090404266252,
+        "excess": -0.03399292999999992
+      },
+      {
+        "id": "cycle_only",
+        "label": "变持有期不加行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1404847.99,
+        "net_return": 0.40484798999999994,
+        "max_drawdown": 0.06414029106252961,
+        "day_win": 0.5381443298969072,
+        "trades": 1221,
+        "trade_win": 0.5372645372645373,
+        "mean_trade": 0.02377996904665456,
+        "avg_exposure": 0.7605794424655132,
+        "open_count": 63,
+        "buy_rejected": 1011,
+        "sell_deferred": 0,
+        "adjustments": 202,
+        "fees": 24785.46,
+        "commission": 16033.74,
+        "stamp": 8410.13,
+        "transfer": 341.59,
+        "slippage": 17047.21,
+        "yearly": {
+          "2024": {
+            "net_return": 0.3520514699999999,
+            "days": 242,
+            "day_win": 0.5454545454545454,
+            "max_drawdown": 0.06254819287801316
+          },
+          "2025": {
+            "net_return": 0.03904919388904626,
+            "days": 243,
+            "day_win": 0.5308641975308642,
+            "max_drawdown": 0.05987948816771005
+          }
+        },
+        "stress": 0.3703748200000001,
+        "stress_dd": 0.0646936312187203,
+        "excess": 0.005611800000000056
+      },
+      {
+        "id": "sector_slim",
+        "label": "轻行业与一成卫星",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1402976.72,
+        "net_return": 0.40297672000000007,
+        "max_drawdown": 0.0690338998500466,
+        "day_win": 0.5360824742268041,
+        "trades": 1136,
+        "trade_win": 0.5299295774647887,
+        "mean_trade": 0.022354009666384282,
+        "avg_exposure": 0.7786674182171719,
+        "open_count": 59,
+        "buy_rejected": 1145,
+        "sell_deferred": 1,
+        "adjustments": 187,
+        "fees": 24477.31,
+        "commission": 15904.74,
+        "stamp": 8238.21,
+        "transfer": 334.36,
+        "slippage": 16691.28,
+        "yearly": {
+          "2024": {
+            "net_return": 0.35395448000000007,
+            "days": 242,
+            "day_win": 0.5495867768595041,
+            "max_drawdown": 0.06746828145562933
+          },
+          "2025": {
+            "net_return": 0.036206712060216306,
+            "days": 243,
+            "day_win": 0.522633744855967,
+            "max_drawdown": 0.06056035207328381
+          }
+        },
+        "stress": 0.3684151499999999,
+        "stress_dd": 0.07431611238912339,
+        "excess": 0.003740530000000186
+      },
+      {
+        "id": "sector_large",
+        "label": "轻行业与三成卫星",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1396340.65,
+        "net_return": 0.39634064999999996,
+        "max_drawdown": 0.06540761438532916,
+        "day_win": 0.534020618556701,
+        "trades": 1272,
+        "trade_win": 0.5338050314465409,
+        "mean_trade": 0.022268608395857058,
+        "avg_exposure": 0.7437824410306301,
+        "open_count": 62,
+        "buy_rejected": 901,
+        "sell_deferred": 1,
+        "adjustments": 202,
+        "fees": 24870.85,
+        "commission": 15931.49,
+        "stamp": 8590.47,
+        "transfer": 348.89,
+        "slippage": 17419.93,
+        "yearly": {
+          "2024": {
+            "net_return": 0.33495938999999986,
+            "days": 242,
+            "day_win": 0.5247933884297521,
+            "max_drawdown": 0.06540761438532916
+          },
+          "2025": {
+            "net_return": 0.04597987059366648,
+            "days": 243,
+            "day_win": 0.5432098765432098,
+            "max_drawdown": 0.058098493917481564
+          }
+        },
+        "stress": 0.3563650600000001,
+        "stress_dd": 0.06843511669140301,
+        "excess": -0.0028955399999999187
+      },
+      {
+        "id": "sector_disjoint",
+        "label": "候选去重与轻行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1366624.05,
+        "net_return": 0.36662405,
+        "max_drawdown": 0.07472076515920834,
+        "day_win": 0.5278350515463918,
+        "trades": 1271,
+        "trade_win": 0.5232100708103855,
+        "mean_trade": 0.018512361779399016,
+        "avg_exposure": 0.763355337388828,
+        "open_count": 67,
+        "buy_rejected": 915,
+        "sell_deferred": 9,
+        "adjustments": 191,
+        "fees": 25147.6,
+        "commission": 16554.1,
+        "stamp": 8258.21,
+        "transfer": 335.29,
+        "slippage": 16751.01,
+        "yearly": {
+          "2024": {
+            "net_return": 0.3238026999999999,
+            "days": 242,
+            "day_win": 0.5371900826446281,
+            "max_drawdown": 0.06664636597031925
+          },
+          "2025": {
+            "net_return": 0.03234722968913739,
+            "days": 243,
+            "day_win": 0.5185185185185185,
+            "max_drawdown": 0.06262032098892079
+          }
+        },
+        "stress": 0.33672604000000006,
+        "stress_dd": 0.07979385472997336,
+        "excess": -0.0326121399999999
+      },
+      {
+        "id": "sector_steady",
+        "label": "核心上限 75% 与轻行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1377498.03,
+        "net_return": 0.37749802999999993,
+        "max_drawdown": 0.05884757776068139,
+        "day_win": 0.5298969072164949,
+        "trades": 1184,
+        "trade_win": 0.5380067567567568,
+        "mean_trade": 0.023951440674566716,
+        "avg_exposure": 0.6872270124606237,
+        "open_count": 59,
+        "buy_rejected": 953,
+        "sell_deferred": 1,
+        "adjustments": 188,
+        "fees": 23182.58,
+        "commission": 15132.64,
+        "stamp": 7736.88,
+        "transfer": 313.06,
+        "slippage": 15643.87,
+        "yearly": {
+          "2024": {
+            "net_return": 0.3062586599999999,
+            "days": 242,
+            "day_win": 0.5330578512396694,
+            "max_drawdown": 0.05884757776068139
+          },
+          "2025": {
+            "net_return": 0.054536955184664615,
+            "days": 243,
+            "day_win": 0.5267489711934157,
+            "max_drawdown": 0.0538651357151575
+          }
+        },
+        "stress": 0.34404159,
+        "stress_dd": 0.06148492346147183,
+        "excess": -0.02173815999999995
+      },
+      {
+        "id": "sector_cautious",
+        "label": "分档核心与轻行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1410377.99,
+        "net_return": 0.41037798999999997,
+        "max_drawdown": 0.05780203995642075,
+        "day_win": 0.5505154639175258,
+        "trades": 1340,
+        "trade_win": 0.5395522388059701,
+        "mean_trade": 0.023394286942293716,
+        "avg_exposure": 0.6983628242783215,
+        "open_count": 65,
+        "buy_rejected": 821,
+        "sell_deferred": 1,
+        "adjustments": 206,
+        "fees": 25581.89,
+        "commission": 16475.93,
+        "stamp": 8751.46,
+        "transfer": 354.5,
+        "slippage": 17722.41,
+        "yearly": {
+          "2024": {
+            "net_return": 0.32152076000000007,
+            "days": 242,
+            "day_win": 0.5454545454545454,
+            "max_drawdown": 0.05780203995642075
+          },
+          "2025": {
+            "net_return": 0.06723861833241274,
+            "days": 243,
+            "day_win": 0.5555555555555556,
+            "max_drawdown": 0.04604769129771369
+          }
+        },
+        "stress": 0.36053282,
+        "stress_dd": 0.060902076212754785,
+        "excess": 0.01114180000000009
+      },
+      {
+        "id": "cautious_only",
+        "label": "分档核心不加行业",
+        "days": 485,
+        "initial": 1000000.0,
+        "final": 1412465.64,
+        "net_return": 0.41246563999999997,
+        "max_drawdown": 0.05461430625973651,
+        "day_win": 0.534020618556701,
+        "trades": 1339,
+        "trade_win": 0.5339805825242718,
+        "mean_trade": 0.022864748191417712,
+        "avg_exposure": 0.6980566892584583,
+        "open_count": 64,
+        "buy_rejected": 835,
+        "sell_deferred": 0,
+        "adjustments": 207,
+        "fees": 25560.2,
+        "commission": 16460.4,
+        "stamp": 8745.26,
+        "transfer": 354.54,
+        "slippage": 17711.3,
+        "yearly": {
+          "2024": {
+            "net_return": 0.32536122,
+            "days": 242,
+            "day_win": 0.5206611570247934,
+            "max_drawdown": 0.05461430625973651
+          },
+          "2025": {
+            "net_return": 0.06572126804796663,
+            "days": 243,
+            "day_win": 0.5473251028806584,
+            "max_drawdown": 0.04731274693551091
+          }
+        },
+        "stress": 0.3660057400000001,
+        "stress_dd": 0.05845961751156026,
+        "excess": 0.013229450000000087
+      }
+    ]
+  },
+  "models": {
+    "split": {
+      "label": "分仓低波动",
+      "core": "fixed",
+      "satellite": "stable",
+      "weight": 80
+    },
+    "pull": {
+      "label": "低波动与回调",
+      "core": "fixed",
+      "satellite": "dip",
+      "weight": 80
+    },
+    "growth": {
+      "label": "低波动与动量",
+      "core": "fixed",
+      "satellite": "trend",
+      "weight": 80
+    },
+    "invest": {
+      "label": "提高核心仓利用率",
+      "core": "invest",
+      "satellite": "dip",
+      "weight": 80
+    },
+    "sector": {
+      "label": "行业强度与低波动",
+      "core": "fixed",
+      "satellite": "sector",
+      "weight": 80
+    },
+    "sector_dip": {
+      "label": "行业强度与回调",
+      "core": "fixed",
+      "satellite": "sector_dip",
+      "weight": 80
+    },
+    "sector_trend": {
+      "label": "行业强度与动量",
+      "core": "fixed",
+      "satellite": "sector_trend",
+      "weight": 80
+    },
+    "sector_invest": {
+      "label": "高仓位与强行业",
+      "core": "invest",
+      "satellite": "sector",
+      "weight": 80
+    },
+    "sector_long": {
+      "label": "长持核心与强行业",
+      "core": "patient",
+      "satellite": "sector",
+      "weight": 80
+    },
+    "sector_guard": {
+      "label": "核心减仓与强行业",
+      "core": "guard",
+      "satellite": "sector",
+      "weight": 80
+    },
+    "sector_broad": {
+      "label": "分散行业与长持核心",
+      "core": "patient",
+      "satellite": "broad",
+      "weight": 80
+    },
+    "sector_balanced": {
+      "label": "分散行业与压力减仓",
+      "core": "guard",
+      "satellite": "broad",
+      "weight": 80
+    },
+    "sector_light": {
+      "label": "行业轻权重",
+      "core": "fixed",
+      "satellite": "light",
+      "weight": 80
+    },
+    "sector_cycle": {
+      "label": "变持有期与强行业",
+      "core": "cycle",
+      "satellite": "sector",
+      "weight": 80
+    },
+    "sector_cycle_light": {
+      "label": "变持有期与轻行业",
+      "core": "cycle",
+      "satellite": "light",
+      "weight": 80
+    },
+    "sector_cycle_broad": {
+      "label": "变持有期与行业分散",
+      "core": "cycle",
+      "satellite": "broad",
+      "weight": 80
+    },
+    "cycle_only": {
+      "label": "变持有期不加行业",
+      "core": "cycle",
+      "satellite": "stable",
+      "weight": 80
+    },
+    "sector_slim": {
+      "label": "轻行业与一成卫星",
+      "core": "cycle",
+      "satellite": "light",
+      "weight": 90
+    },
+    "sector_large": {
+      "label": "轻行业与三成卫星",
+      "core": "cycle",
+      "satellite": "light",
+      "weight": 70
+    },
+    "sector_disjoint": {
+      "label": "候选去重与轻行业",
+      "core": "cycle",
+      "satellite": "separate",
+      "weight": 80
+    },
+    "sector_steady": {
+      "label": "核心上限 75% 与轻行业",
+      "core": "steady",
+      "satellite": "light",
+      "weight": 80
+    },
+    "sector_cautious": {
+      "label": "分档核心与轻行业",
+      "core": "cautious",
+      "satellite": "light",
+      "weight": 80
+    },
+    "cautious_only": {
+      "label": "分档核心不加行业",
+      "core": "cautious",
+      "satellite": "stable",
+      "weight": 80
+    }
+  }
+}

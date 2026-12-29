@@ -12,3 +12,6 @@ docs/v6-*.md text eol=lf
 docs/v7-*.json text eol=lf
 docs/v7-*.csv text eol=lf
 docs/v7-*.md text eol=lf
+docs/v8-*.json text eol=lf
+docs/v8-*.csv text eol=lf
+docs/v8-*.md text eol=lf
