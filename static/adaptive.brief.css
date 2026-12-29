@@ -1,3 +1,10 @@
+.strategy-links { display:flex; gap:12px; align-items:center; white-space:nowrap; font-size:13px }
+.strategy-links a { color:var(--muted); text-decoration:none }
+.strategy-links a:hover { text-decoration:underline }
+.strategy-links a:first-child { color:var(--blue); font-weight:650; background:#e6efff; padding:5px 8px; border-radius:6px }
+@media (max-width:380px) {
+  .strategy-links { gap:8px; font-size:12px }
+}
 .market-brief {
   display: flex;
   gap: clamp(14px, 2vw, 36px);

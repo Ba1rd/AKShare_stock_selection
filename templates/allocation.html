@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A 股量化研究台 · 动态调仓</title>
+  {% if offline %}<style>{{ style|safe }}</style>
+  {% else %}<link rel="icon" href="/static/logo.svg">
+    <link rel="stylesheet" href="/static/portfolio.css">
+    <link rel="stylesheet" href="/static/allocation.css">
+  {% endif %}
+</head>
+<body>
+{% set quotes = not offline or live_data %}
+<header>
+  <div class="wrap row">
+    <h1><svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="#245ee6"/>
+      <path d="M9 16v13m9-19v15M27 6v14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M9 20v5m9-11v7m9-11v6" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
+    </svg>A 股量化研究台 <small>v9</small></h1>
+    <nav aria-label="看板导航">
+      {% if data %}<a href="#comparison">连续回测</a><a href="#weights">动态调仓</a><a href="#variants">策略对比</a>{% endif %}
+      {% if quotes %}<a href="#live">行情</a>{% endif %}
+    </nav>
+    {% if offline %}<strong>离线快照</strong>
+    {% else %}<div class="row"><a href="/portfolio">v8 双仓</a><a href="/">选股工作台</a>
+      {% if data %}<a href="/allocation/export" download>下载离线报告</a>{% endif %}
+    </div>{% endif %}
+  </div>
+</header>
+<main class="wrap">
+  {% if not data %}
+    <h2 class="title">调仓研究快照暂不可用</h2>
+    <p>请检查 docs/v9-dashboard.json 后重新载入页面。行情仍可单独刷新。</p>
+  {% else %}
+  {% macro pct(value) -%}{{ '%.2f%%'|format(100 * value) }}{%- endmacro %}
+  {% macro move(value) -%}
+    <span class="{{ 'up' if value > 0 else 'down' if value < 0 }}">{{ '+' if value > 0 }}{{ pct(value) }}</span>
+  {%- endmacro %}
+  {% macro diff(value, more, less) -%}
+    {% if value == 0 %}持平{% else %}{{ more if value > 0 else less }} {{ '%.2f'|format(value|abs * 100) }} 个百分点{% endif %}
+  {%- endmacro %}
+  {% macro money(value) -%}{{ '{:,.2f}'.format(value) }}{%- endmacro %}
+  {% set model = data.accounts|selectattr('id', 'equalto', data.choice)|first %}
+  {% set fixed = data.accounts|selectattr('id', 'equalto', 'fixed')|first %}
+  {% set v8 = data.accounts|selectattr('id', 'equalto', 'v8')|first %}
+  {% set etf = data.sleeves|selectattr('id', 'equalto', 'etf')|first %}
+  {% set cash_label = '现金及应收' if etf.target or etf.exposure else '现金' %}
+  {% set exposure = data.sleeves|sum(attribute='exposure') %}
+  {% set target = data.sleeves|sum(attribute='target') %}
+  <section id="comparison">
+    <div class="row title">
+      <h2>三年连续回测</h2>
+      <strong>{{ model.label }}</strong>
+      <span class="muted">{{ data.curve[1].date }} 至 {{ data.as_of }}　{{ model.days }} 个交易日</span>
+    </div>
+    <div class="panel report">
+      <section class="verdict">
+        <div class="row">
+          <h3>对照固定 75% 仓位</h3>
+          <b class="{{ 'pass' if data.qualified else 'miss' }}">{{ '两项均达标' if data.qualified else '未同时达标' }}</b>
+        </div>
+        <table aria-label="三年连续回测核心指标">
+          <thead><tr><th>账户</th><th>累计净收益</th><th>最大回撤</th></tr></thead>
+          <tbody>
+          {% for key, title, a in [('model', 'v9 组合', model), ('fixed', '固定 75%', fixed), ('v8','v8 双仓',v8)] %}
+            <tr><th class="key {{ key }}" scope="row">{{ title }}</th>
+              <td>{{ move(a.net_return) }}</td><td>{{ pct(a.max_drawdown) }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <div class="gaps">
+          <p>相对固定仓位，净收益<b>{{ diff(model.net_return - fixed.net_return, '高', '低') }}</b>，最大回撤<b>{{ diff(model.max_drawdown - fixed.max_drawdown, '多', '少') }}</b>。</p>
+          <p>轮换交易起点后，{{ data.rotation_wins }} / 4 组同时达标。</p>
+        </div>
+        <p class="small">目标是净收益更高、最大回撤不增加。多轮试验共用同一段历史，结果仅供探索，选股工作台的默认模型保持不变。</p>
+      </section>
+      <section id="point" class="timeline">
+        <div class="row">
+          <h3>逐日回放</h3>
+          <b id="day"></b>
+          <div class="modes" role="group" aria-label="图表指标">
+            <button aria-pressed="true" data-plot="nav">净值</button>
+            <button aria-pressed="false" data-plot="drawdown">回撤</button>
+          </div>
+        </div>
+        <div class="readings">
+          <div class="row">
+            {% for key, name in [('nav','v9 组合'),('fixed','固定 75%'),('v8','v8 双仓'),('benchmark','沪深 300')] %}
+            <span class="key {{ 'model' if key == 'nav' else key }}">{{ name }} <b id="{{ key }}"></b></span>
+            {% endfor %}
+          </div>
+          <div id="curve" tabindex="0" role="slider" aria-label="按左右方向键复盘" aria-valuemin="0"><svg aria-hidden="true"></svg></div>
+          <div class="row">
+            {% for s in data.sleeves %}<span class="key {{ s.id }}">{{ s.label }} <b id="{{ s.id }}"></b></span>{% endfor %}
+            <span class="key cash">{{ cash_label }} <b id="cash"></b></span>
+          </div>
+        </div>
+        <p class="small">点击图表或按方向键查看当天数据。下图为 v9 持仓占比，回撤按距此前净值高点的跌幅计算。</p>
+      </section>
+    </div>
+  </section>
+  <section id="weights">
+    <div class="row title">
+      <h2>持仓与资金再分配</h2>
+      <span class="muted">{{ data.as_of }} 盘后模拟　净资产 {{ money(model.final) }} 元</span>
+    </div>
+    <div class="panel">
+      <div class="regime row">
+        <strong>{{ data.market.mode }}　{{ data.market.style }}风格</strong>
+        <span>牛熊评分 <b>{{ data.market.bull }}</b></span>
+        <span>短线热度 <b>{{ data.market.short }}</b></span>
+        <span>{{ '压力日' if data.market.pressure else '非压力日' }}</span>
+        <strong>总仓位 {{ pct(exposure) }}　目标 {{ pct(target) }}</strong>
+      </div>
+      <div class="pair flow">
+        <section>
+          <h3>各仓占组合净资产的比例</h3>
+          <div class="scroll"><table aria-label="各仓实际与目标占比">
+            <thead><tr><th>仓位</th><th>实际</th><th>目标</th><th>差额（百分点）</th></tr></thead>
+            <tbody>
+              {% for s in data.sleeves %}
+              <tr><th scope="row" class="key {{ s.id }}">{{ s.label }}</th>
+                <td>{{ pct(s.exposure) }}</td><td>{{ pct(s.target) }}</td>
+                <td>{{ '%+.2f'|format((s.target - s.exposure)*100) if s.target != s.exposure else '—' }}</td></tr>
+              {% endfor %}
+              <tr><th scope="row" class="key cash">{{ cash_label }}</th>
+                <td>{{ pct(1-exposure) }}</td><td>{{ pct(1-target) }}</td>
+                <td>{{ '%+.2f'|format((exposure - target)*100) if exposure != target else '—' }}</td></tr>
+            </tbody>
+          </table></div>
+          <p class="small">差额为目标减实际。{% if etf.target or etf.exposure %}沪深 300 ETF（510300）买入后持有，目标列显示初始占比。底仓闲置现金和分红不参与股票调仓。{% else %}本组合未配置沪深 300 ETF（510300），含 ETF 的对照见策略对比。{% endif %}</p>
+          <p>{{ data.rules.style }}</p>
+        </section>
+        <section>
+          <h3>三年内提前退出的股票</h3>
+          <div class="scroll"><table aria-label="提前退出统计">
+            <thead><tr><th>原因</th><th>笔数</th><th>卖出净回款（元）</th></tr></thead>
+            <tbody>
+              {% for r in data.exits %}
+              <tr><th scope="row">{{ r.label }}</th><td>{{ r.count }}</td><td>{{ money(r.value) }}</td></tr>
+              {% else %}<tr><td colspan="3">暂无提前退出记录</td></tr>{% endfor %}
+            </tbody>
+          </table></div>
+          <p class="small">回款已扣除卖出费用，按整个回测期累计，同一笔资金可多次投入。</p>
+          <p><b>退出条件</b>　{{ data.rules.exit }}</p>
+          <p><b>资金安排</b>　{{ data.rules.allocation }}</p>
+        </section>
+      </div>
+      <details open>
+        <summary>盘后候选与持有计划</summary>
+        <p class="small">候选来自 {{ data.as_of }} 盘后筛选，实际买入取决于可用资金和交易限制。{% if quotes %}<span id="price-time"></span>刷新报价不改变信号、持仓或历史回测。{% endif %}</p>
+        <div class="scroll"><table aria-label="三仓股票候选">
+          <thead><tr><th>仓位</th><th>计划持有</th><th>候选股</th><th>行业</th><th>选股分</th><th>行业分</th>{% if quotes %}<th>报价</th>{% endif %}</tr></thead>
+          <tbody>
+          {% for s in data.sleeves if s.id != 'etf' %}
+            {% for p in s.picks %}
+            <tr>
+              <th scope="row" class="key {{ s.id }}">{{ s.label }}</th><td>{{ s.h }} 日</td>
+              <td>{{ p.name }} <small>{{ p.code }}</small>{% if not s.target %} <span class="watch">仅观察</span>{% endif %}</td>
+              <td>{{ p.industry }}</td>
+              <td>{{ '%.1f'|format(p.score) }}</td><td>{{ '%.1f'|format(p.sector) if p.sector is number else '—' }}</td>
+              {% if quotes %}<td data-code="{{ p.code }}">—</td>{% endif %}
+            </tr>
+            {% else %}<tr><th class="key {{ s.id }}">{{ s.label }}</th><td>{{ s.h }} 日</td>
+              <td colspan="{{ 5 if quotes else 4 }}">暂无候选</td></tr>{% endfor %}
+          {% endfor %}
+          </tbody>
+        </table></div>
+      </details>
+      <details>
+        <summary>盘后行业强度（{{ data.sectors|length }} 个行业）</summary>
+        <div class="scroll"><table aria-label="盘后行业强度">
+          <thead><tr><th>行业</th><th>强度</th><th>样本</th><th>近 5 日</th><th>近 20 日</th><th>上涨占比</th></tr></thead>
+          <tbody>{% for r in data.sectors %}
+            <tr><th scope="row">{{ r.name }}</th><td>{{ '%.1f'|format(r.score) }}</td>
+              <td>{{ r.count }}</td><td>{{ move(r.r5) }}</td><td>{{ move(r.r20) }}</td><td>{{ pct(r.breadth) }}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+      </details>
+    </div>
+  </section>
+  <section id="variants">
+    <div class="row title">
+      <h2>策略对比</h2>
+      <label><input type="checkbox" aria-controls="accounts">只看同时达标的方案</label>
+      <span class="muted">三年连续持仓，跨年不清仓。净收益已扣除模拟费用和滑点。</span>
+    </div>
+    <div class="panel">
+      <div class="scroll">
+        <table id="accounts" aria-label="全部方案三年连续回测">
+          <thead><tr><th>策略</th><th>轮次</th><th>净收益</th><th>最大回撤</th><th>平均仓位</th>
+            <th>高滑点净收益</th><th>高滑点回撤</th><th>费用（元）</th><th>滑点（元）</th></tr></thead>
+          <tbody>
+          {% for a in data.accounts %}
+            <tr {% if a.id == data.choice %}data-choice{% elif a.id == 'fixed' %}class="control"{% endif %}
+                {% if a.id != 'fixed' and (a.net_return <= fixed.net_return or a.max_drawdown > fixed.max_drawdown) %}data-miss{% endif %}>
+              <th scope="row">{{ a.label }}</th><td>{{ a.round or '对照' }}</td>
+              <td>{{ move(a.net_return) }}</td><td>{{ pct(a.max_drawdown) }}</td><td>{{ pct(a.avg_exposure) }}</td>
+              <td>{{ move(a.stress) }}</td><td>{{ pct(a.stress_dd) }}</td>
+              <td>{{ money(a.fees) }}</td><td>{{ money(a.slippage) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">以常规单边滑点 5 个基点下的净收益和最大回撤判定是否达标。筛选时保留固定 75% 对照。高滑点情景提高至 15 个基点，费用及滑点金额取自常规情景。</p>
+      <details open>
+        <summary>分年表现</summary>
+        <div class="scroll"><table aria-label="连续账户按年拆分">
+          <thead><tr><th>年份</th><th>v9 净收益</th><th>固定 75% 净收益</th><th>v8 净收益</th>
+            <th>v9 最大回撤</th><th>固定 75% 最大回撤</th><th>v8 最大回撤</th></tr></thead>
+          <tbody>{% for year, row in model.yearly|dictsort %}
+            <tr><th scope="row">{{ year }}</th><td>{{ move(row.net_return) }}</td>
+              <td>{{ move(fixed.yearly[year].net_return) }}</td><td>{{ move(v8.yearly[year].net_return) }}</td>
+              <td>{{ pct(row.max_drawdown) }}</td><td>{{ pct(fixed.yearly[year].max_drawdown) }}</td>
+              <td>{{ pct(v8.yearly[year].max_drawdown) }}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+      </details>
+    </div>
+  </section>
+  {% endif %}
+  {% include "_live.html" %}
+  <footer>仅供历史研究。模拟表现不保证未来收益，软件不会下单。</footer>
+</main>
+<script id="data" type="application/json">{{ data|tojson }}</script>
+{% if offline %}<script id="archive" type="application/json">{{ live_data|default(none)|tojson }}</script><script>{{ script|safe }}</script>
+{% else %}<script src="/static/portfolio.js"></script>{% endif %}
+</body>
+</html>

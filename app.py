@@ -25,6 +25,7 @@ app = Flask(__name__)
 app.config.update(MAX_CONTENT_LENGTH=8192, TRUSTED_HOSTS=["localhost", "127.0.0.1"])
 app.config["ADAPTIVE_PATH"] = Path(app.root_path) / "docs" / "v7-dashboard.json"
 app.config["PORTFOLIO_PATH"] = Path(app.root_path) / "docs" / "v8-dashboard.json"
+app.config["ALLOCATION_PATH"] = Path(app.root_path) / "docs" / "v9-dashboard.json"
 # A single pool bounds vendor traffic even when several browser tabs refresh at once.
 workers = ThreadPoolExecutor(max_workers=3)
 evaluators = ThreadPoolExecutor(max_workers=3)
@@ -137,6 +138,97 @@ def portfolio_page():
         data = None
     # A failed publication must not prevent users from opening the live panel.
     return render_template("portfolio.html", data=data, offline=False), 200 if data else 503
+
+
+def _valid_allocation(data):
+    if not (fields(data, ("as_of", "choice")) and isinstance(data.get("qualified"), bool)
+            and fields(data["rules"], ("exit", "allocation", "style"))
+            and type(data["rotation_wins"]) is int and 0 <= data["rotation_wins"] <= 4
+            and fields(data["market"], ("mode", "style"), ("bull", "short"))
+            and isinstance(data["market"].get("pressure"), bool)
+            and rows(data["curve"], ("date",),
+                     ("nav", "fixed", "v8", "benchmark", "core", "trend", "short", "etf", "drawdown"))
+            and len(data["curve"]) >= 2 and data["curve"][-1]["date"] == data["as_of"]
+            and rows(data["exits"], ("label",), ("count", "value"))
+            and rows(data["sectors"], ("name",), ("score", "r5", "r20", "breadth", "count"))
+            and rows(data["sleeves"], ("id", "label"), ("exposure", "target", "h"))
+            and sorted(s["id"] for s in data["sleeves"]) == ["core", "etf", "short", "trend"]
+            and rows(data["accounts"], ("id", "label"),
+                     ("round", "net_return", "max_drawdown", "avg_exposure", "stress", "stress_dd",
+                      "days", "fees", "slippage", "final"))):
+        return False
+    previous = date.min
+    for point in data["curve"]:
+        day = date.fromisoformat(point["date"])
+        weights = [point[key] for key in ("core", "trend", "short", "etf")]
+        if (day <= previous or not 0 <= point["drawdown"] <= 1 or min(weights) < 0
+                or sum(weights) > 1.000001 or min(point[k] for k in ("nav", "v8", "fixed", "benchmark")) <= 0):
+            return False
+        previous = day
+    for key in ("exposure", "target"):
+        weights = [s[key] for s in data["sleeves"]]
+        if min(weights) < 0 or sum(weights) > 1.000001:
+            return False
+    for sleeve in data["sleeves"]:
+        if (not rows(sleeve["picks"], ("name", "code", "industry"), ("score",))
+                or any(p.get("sector") is not None and type(p["sector"]) not in (float, int)
+                       for p in sleeve["picks"])):
+            return False
+    accounts = {a["id"]: a for a in data["accounts"]}
+    if len(accounts) != len(data["accounts"]) or not {"fixed", "v8", data["choice"]} <= accounts.keys():
+        return False
+    model, fixed = accounts[data["choice"]], accounts["fixed"]
+    if data["qualified"] != (model["net_return"] > fixed["net_return"]
+                             and model["max_drawdown"] <= fixed["max_drawdown"]):
+        return False
+    for account in accounts.values():
+        years = account["yearly"]
+        if (not isinstance(years, dict) or not years or years.keys() != accounts["fixed"]["yearly"].keys()
+                or not all(fields(y, numbers=("net_return", "max_drawdown")) for y in years.values())):
+            return False
+    return True
+
+
+def _allocation_snapshot():
+    try:
+        data = json.loads(app.config["ALLOCATION_PATH"].read_text(encoding="utf8"),
+                          parse_constant=_snapshot_number, parse_float=_snapshot_number)
+        return data if _valid_allocation(data) else None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+@app.get("/allocation")
+def allocation_page():
+    data = _allocation_snapshot()
+    return render_template("allocation.html", data=data, offline=False), 200 if data else 503
+
+
+def _allocation_html(data, live_data):
+    static = Path(app.static_folder)
+    style = "\n".join((static / name).read_text(encoding="utf8") for name in ("portfolio.css", "allocation.css"))
+    script = (static / "portfolio.js").read_text(encoding="utf8")
+    return render_template("allocation.html", data=data, offline=True,
+                           live_data=live_data, style=style, script=script)
+
+
+def export_allocation(destination, live_data=None):
+    """Write one self-contained report. No network requests are made during export."""
+    data = _allocation_snapshot()
+    if not data:
+        raise ValueError("请检查 docs/v9-dashboard.json")
+    with app.test_request_context("/allocation"):
+        Path(destination).write_text(_allocation_html(data, live_data), encoding="utf8")
+
+
+@app.get("/allocation/export")
+def allocation_download():
+    data = _allocation_snapshot()
+    if not data:
+        return "请检查 docs/v9-dashboard.json", 503
+    response = app.response_class(_allocation_html(data, None), mimetype="text/html")
+    response.headers["Content-Disposition"] = 'attachment; filename="allocation-v9.html"'
+    return response
 
 
 @app.get("/api/live")

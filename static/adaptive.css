@@ -34,6 +34,7 @@ header { background: white; border-bottom: 1px solid var(--line) }
 .brand small { color: var(--blue); font-size: 14px; font-weight: 600 }
 nav { gap: 28px; font-weight: 600 }
 .links, .source { margin-left: auto; gap: 20px; color: var(--muted) }
+.bar, .links { flex-wrap:wrap }
 .section-head { gap: 12px; justify-content: space-between; margin: 24px 0 12px; flex-wrap: wrap }
 .section-head p { color: var(--muted) }
 time { color: var(--ink); font-weight: 650; font-size: 16px; margin-right: 5px }

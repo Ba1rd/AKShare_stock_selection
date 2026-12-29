@@ -1,0 +1,96 @@
+:root {
+  --v8:#087f82;
+  --core:#355fa7;
+  --trend:#17a79d;
+  --short:#b64b90;
+  --etf:#cd8c1b;
+  --cash:#e0e8f1;
+}
+.v8 { --tone:var(--v8) }
+.trend { --tone:var(--trend) }
+.short { --tone:var(--short) }
+.etf { --tone:var(--etf) }
+.cash { --tone:var(--cash) }
+#comparison, #weights, #live, #variants { scroll-margin:12px }
+#variants label { display:flex; align-items:center; gap:5px; cursor:pointer }
+#variants input { margin:0; width:16px; height:16px; accent-color:var(--nav) }
+#variants:has(input:checked) [data-miss] { display:none }
+header a[download], .title strong { color:var(--nav) }
+.report { display:grid; grid-template-columns:minmax(328px, 31%) minmax(0, 1fr) }
+.report section { padding:18px var(--pad) }
+.verdict { background:#fafdff; border-right:1px solid var(--line) }
+.verdict .row { justify-content:space-between; min-height:38px; gap:5px }
+.verdict .row b { padding:3px 9px; border-radius:5px; font-size:13px }
+.miss { background:#fff0d5; color:#935300 }
+.pass { background:#d9f6ea; color:#00674f }
+.verdict table { margin:12px auto 16px; font-size:16px }
+.verdict tbody tr:first-child { font-weight:700; background:#e9f2ff; font-size:20px }
+.verdict tbody th { font-size:14px }
+.verdict :is(th,td) { padding:10px 6px }
+.gaps { margin-bottom:14px; line-height:1.9 }
+.gaps b { white-space:nowrap; margin-inline:3px }
+.gaps p + p { margin-top:6px }
+#point { display:block; margin:0 }
+#point .row { gap:5px 14px }
+#day { color:var(--nav) }
+.readings { margin-block:8px; font-size:13px }
+.readings b { margin-left:2px }
+#curve svg { height:285px }
+#curve { margin-block:6px; touch-action:pan-y }
+.modes { margin-left:auto; display:flex; border:1px solid var(--line); border-radius:6px; padding:2px }
+.modes button { padding:4px 14px; border-radius:4px }
+.modes [aria-pressed=true] { background:var(--nav); color:white }
+.regime { background:#153761; padding:13px var(--pad); color:white; column-gap:28px }
+.regime span { color:#d4e5ff }
+.regime b { color:white }
+.regime strong:last-child { margin-left:auto; font-size:16px }
+.flow h3 { margin-bottom:10px }
+.flow .small { margin-block:10px 14px }
+.flow p { line-height:1.8 }
+.flow tbody th { white-space:normal; min-width:72px }
+.watch { font-size:12px; color:#875005; background:#fff0d5; padding:1px 4px; border-radius:3px }
+summary { font-weight:600 }
+details[open] summary { margin-bottom:6px }
+#accounts :is(th,td) { padding:11px 14px }
+#accounts tr > :first-child { position:sticky; left:0; background:#f4f7fb; white-space:normal; min-width:180px; max-width:270px }
+#accounts [data-choice] th { background:#e8f1ff }
+#accounts .control th { background:#fff8ea }
+@media (max-width:1100px) {
+  #point .row { column-gap:10px }
+  .readings { font-size:12px }
+  .regime { column-gap:16px }
+}
+@media (max-width:920px) {
+  .report { grid-template-columns:minmax(0,1fr) }
+  .verdict { border-right:0; border-bottom:1px solid var(--line) }
+  .verdict table { margin-block:8px 12px }
+  .verdict :is(th,td) { padding:6px 8px }
+  .gaps { margin-bottom:6px }
+  .gaps p + p { margin-top:0 }
+  .regime strong:last-child { margin-left:0; font-size:14px }
+}
+@media (max-width:720px) {
+  #accounts tr > :first-child { min-width:104px; max-width:134px; white-space:normal }
+  #accounts :is(th,td) { padding:8px 10px; font-size:13px }
+  .report section { padding-block:12px }
+  #curve svg { height:252px }
+  .flow table { font-size:13px }
+  .flow th { padding-inline:3px }
+  .regime { gap:5px 10px; padding-block:10px; font-size:13px }
+  .regime strong { width:100% }
+  .readings .row { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)) }
+  #point .key { white-space:normal }
+}
+@media (max-width:490px) {
+  .modes button { padding:4px 9px }
+  #point .row { column-gap:6px }
+  .verdict table, .verdict tbody th { font-size:13px }
+  .verdict tbody tr:first-child { font-size:16px }
+  .verdict :is(th,td) { padding:7px 4px }
+  .flow table, .flow th { font-size:12px }
+  .verdict .row b { padding-inline:6px }
+  nav { justify-content:space-between; gap:6px }
+  .gaps { font-size:13px }
+  .key::before { width:9px; height:9px; margin-right:4px }
+  .readings b { margin-left:0 }
+}

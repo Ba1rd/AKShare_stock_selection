@@ -160,10 +160,24 @@ function historyChart(points) {
   const svg = container.querySelector("svg")
   const marker = document.createElementNS(svg.namespaceURI, "g")
   const last = points.length - 1
-  const keys = ["benchmark", "fixed", "nav"]
+  const detailed = "v8" in points[0]
+  const keys = detailed ? ["benchmark", "v8", "fixed", "nav"] : ["benchmark", "fixed", "nav"]
+  const sleeves = detailed ? ["core", "trend", "short", "etf"] : ["core", "satellite"]
   const values = points.flatMap(p => keys.map(key => p[key]))
-  const lo = Math.floor(Math.min(1, ...values) * 20) / 20
-  const hi = Math.max(lo + .05, Math.ceil(Math.max(1, ...values) * 20) / 20)
+  const floor = Math.floor(Math.min(1, ...values) * 20) / 20
+  const ceiling = Math.max(floor + .05, Math.ceil(Math.max(1, ...values) * 20) / 20)
+  const peaks = {}
+  const declines = detailed && points.map(p => {
+    const row = {}
+    for (const key of keys) {
+      peaks[key] = Math.max(peaks[key] || 1, p[key])
+      row[key] = key === "nav" ? p.drawdown : 1 - p[key] / peaks[key]
+    }
+    return row
+  })
+  let drawdown = false, lo = floor, hi = ceiling
+  const metric = (i, key) => (drawdown ? declines : points)[i][key]
+  const weight = (p, count) => sleeves.slice(0, count).reduce((sum, key) => sum + p[key], 0)
   const left = 40
   let width, base, selected = last
   const x = i => left + i / Math.max(1, last) * width
@@ -180,15 +194,17 @@ function historyChart(points) {
     selected = Math.max(0, Math.min(last, index))
     const p = points[selected]
     byId("day").textContent = p.date
-    for (const key of keys) byId(key).textContent = p[key].toFixed(4)
-    for (const key of ["core", "satellite"]) byId(key).textContent = pct(p[key])
+    for (const key of keys) byId(key).textContent = drawdown ? pct(metric(selected, key)) : p[key].toFixed(4)
+    for (const key of sleeves) byId(key).textContent = pct(p[key])
+    if (detailed) byId("cash").textContent = pct(Math.max(0, 1 - weight(p, sleeves.length)))
     container.setAttribute("aria-valuenow", selected)
-    container.setAttribute("aria-valuetext", byId("point").innerText)
+    const labels = [...byId("point").querySelectorAll(".key")].map(el => el.textContent)
+    container.setAttribute("aria-valuetext", [p.date, drawdown ? "回撤" : "净值", ...labels].join(" "))
     marker.replaceChildren()
     const cx = x(selected)
     element(marker, "line", {x1:cx, x2:cx, y1:10, y2:base+80, stroke:"#526680", "stroke-dasharray":"3 3"})
     for (const key of keys) {
-      element(marker, "circle", {cx, cy:y(p[key]), r:4, fill:"var(--"+key+")", stroke:"white"})
+      element(marker, "circle", {cx, cy:y(metric(selected, key)), r:4, fill:"var(--"+key+")", stroke:"white"})
     }
   }
 
@@ -200,7 +216,7 @@ function historyChart(points) {
     for (let i = 0; i <= 4; i++) {
       const v = lo + i * (hi - lo) / 4
       element(svg, "line", {x1:left, x2:left+width, y1:y(v), y2:y(v), stroke:"#d9e3f2"})
-      label(v.toFixed(2), y(v))
+      label(drawdown ? (v * 100).toFixed(0) + "%" : v.toFixed(2), y(v))
     }
     const ticks = Math.min(last, Math.max(1, Math.floor(width / 100)))
     for (let i = 0; i <= ticks; i++) {
@@ -208,17 +224,18 @@ function historyChart(points) {
       element(svg, "text", {x:x(k), y:base+100, "text-anchor":!i?"start":i===ticks?"end":"middle"},
               points[k].date.slice(0, 7))
     }
-    const line = fn => points.map((p,i) => x(i).toFixed(1) + "," + fn(p).toFixed(1)).join(" ")
+    const line = fn => points.map((p,i) => x(i).toFixed(1) + "," + fn(p,i).toFixed(1)).join(" ")
     for (const key of keys) {
-      element(svg, "polyline", {points:line(p => y(p[key])), stroke:"var(--"+key+")",
+      element(svg, "polyline", {points:line((p,i) => y(metric(i,key))), stroke:"var(--"+key+")",
         "stroke-width":key === "nav" ? 2.2 : 1.5, fill:"none"})
     }
     const bottom = base + 80
     label("100%", bottom - 60)
     label("0%", bottom)
-    element(svg, "rect", {x:left, y:bottom-60, width, height:60, fill:"#e5ecf4"})
-    for (const key of ["satellite", "core"]) {
-      const trace = line(p => bottom - 60 * (p.core + (key === "satellite" ? p.satellite : 0)))
+    element(svg, "rect", {x:left, y:bottom-60, width, height:60, fill:"var(--cash, #e5ecf4)"})
+    for (let i = sleeves.length - 1; i >= 0; i--) {
+      const key = sleeves[i]
+      const trace = line(p => bottom - 60 * weight(p, i + 1))
       element(svg, "polygon", {points:left + "," + bottom + " " + trace + " " + x(last) + "," + bottom,
         fill:"var(--" + key + ")"})
     }
@@ -226,6 +243,16 @@ function historyChart(points) {
     select(selected)
   }
 
+  for (const button of document.querySelectorAll("[data-plot]")) {
+    button.onclick = () => {
+      for (const item of button.parentElement.children) item.setAttribute("aria-pressed", item === button)
+      drawdown = button.dataset.plot === "drawdown"
+      // Put the worst loss at the bottom and the high-water mark at the top.
+      lo = drawdown ? Math.max(1, Math.ceil(25 * Math.max(...declines.flatMap(Object.values)))) / 25 : floor
+      hi = drawdown ? 0 : ceiling
+      render()
+    }
+  }
   const pick = e => select(Math.round((e.clientX - svg.getBoundingClientRect().left - left) / width * last))
   container.addEventListener("click", pick)
   container.addEventListener("pointermove", e => { if (e.buttons === 1) pick(e) })

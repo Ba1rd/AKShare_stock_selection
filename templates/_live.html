@@ -1,0 +1,45 @@
+{% if quotes %}
+  <section id="live" aria-labelledby="live-label">
+    <div class="title row">
+      <h2 id="live-label">{{ '行情快照' if offline else '市场行情' }}</h2>
+      <span role="status" id="status">正在读取行情</span>
+      {% if not offline %}<div class="row tools">
+        <span id="schedule"></span>
+        <button id="refresh" type="button">刷新行情</button>
+      </div>{% endif %}
+    </div>
+    {% if not offline %}<p class="small rate">上海交易时段约每 60 秒更新，盘前、午休和盘后约每 5 分钟检查。切换到后台会暂停，返回时自动获取。手动刷新可复用有效缓存。</p>{% endif %}
+    <noscript>启用 JavaScript 后可查看行情和图表。</noscript>
+    <div id="quote-box" class="panel" hidden>
+      <div class="tape">
+        <div class="index">沪深 300 <b id="last"></b><b id="move"></b></div>
+        <div>
+          <div id="breadth" class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div id="counts" class="row"><b class="up"></b><span></span><b class="down"></b></div>
+        </div>
+        <div class="timestamp"><b id="coverage"></b><span id="stamp"></span></div>
+      </div>
+      <div class="pair">
+        <section>
+          <div class="row"><h3>当日行业主线</h3>
+            <button class="expand" aria-expanded="false" aria-controls="sectors" hidden></button>
+          </div>
+          <div class="scroll"><table aria-label="当日行业主线">
+            <thead><tr><th>行业</th><th>样本</th><th>平均涨幅</th><th>上涨占比</th><th>领涨股</th></tr></thead>
+            <tbody id="sectors"></tbody>
+          </table></div>
+        </section>
+        <section>
+          <div class="row"><h3>池内涨停股</h3>
+            <button class="expand" aria-expanded="false" aria-controls="leaders" hidden></button>
+          </div>
+          <div class="scroll"><table aria-label="池内当日涨停股">
+            <thead><tr><th>个股</th><th>价格</th><th>涨跌幅</th><th>行业</th></tr></thead>
+            <tbody id="leaders"></tbody>
+          </table></div>
+        </section>
+      </div>
+      <p class="note">行业使用 2026 年 12 月 29 日申万一级分类快照，按有效股票当日等权涨幅排序。涨停榜按当日涨幅排列，盘中暂封可能打开，连板高度请看盘后回放。<span id="message"></span></p>
+    </div>
+  </section>
+  {% endif %}

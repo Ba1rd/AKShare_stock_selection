@@ -218,6 +218,16 @@ class Position:
     quantity: int
     debit: int
     factor: float = 1.0
+    sleeve: str = ""
+
+
+@dataclass(frozen=True)
+class Ticket:
+    j: int
+    rank: int
+    budget: int  # 分
+    h: int
+    sleeve: str = ""
 
 
 def _mark(position, tape, i):
@@ -244,7 +254,7 @@ def reduction_orders(lots, tape, t, plan, nav):
     return orders
 
 
-def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000.0):
+def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000.0, allocator=None):
     """first 是首个信号日，last 是最后一个净值日（含）。缺计划时不买入。"""
     last = len(tape.dates) - 1 if last is None else last
     if not (0 <= first < last < len(tape.dates)) or not isfinite(capital) or capital < 0.01:
@@ -258,6 +268,16 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
         day = tape.dates[t]
         plan = plans.get(t - 1)
         reductions = reduction_orders(lots, tape, t, plan, nav)
+        tickets = []
+        if allocator is not None:
+            if plan is not None:
+                raise ValueError("不能同时使用两种计划")
+            reductions, tickets = allocator(lots, t - 1, nav, cash)
+            if len({order.j for order in tickets}) != len(tickets):
+                raise ValueError("同日申报重复")
+            if (sum(order.budget for order in tickets) > cash or
+                    any(order.budget < 0 or order.h < 2 for order in tickets)):
+                raise ValueError("申报超过现金或持有期无效")
         changes = 0
         used = Counter()
         for lot in lots:
@@ -282,41 +302,47 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
                 if plan.liquidity is not None:
                     budget = min(budget, plan.liquidity[slot] * 100, max(0, 0.15 * nav - used[j]))
                 budget = floor(budget + 1e-7)
-                reason = REASONS[buy[t, j]]
-                shares = (
-                    size_order(s, budget / 100, int(high[t, j]) / 100, costs) if reason == "filled" else 0
-                )
-                if reason == "filled" and shares == 0:
-                    reason = "lot_size"
-                item = dict(
-                    side="buy",
-                    symbol=s,
-                    code=exchange_code(s, day),
-                    date=day,
-                    signal=tape.dates[t - 1],
-                    reason=reason,
-                    shares=shares,
-                    budget=budget / 100,
-                    h=plan.h,
-                    rank=slot + 1,
-                )
-                events.append(item)
-                if not shares:
-                    continue
-                value = int(tape.open[t, j]) * shares
-                charges = charge_fen(value, False, costs, False)
-                debit = value + sum(charges.values())
-                if debit > budget or debit > cash:
-                    raise ArithmeticError("买单超过可用资金")
-                cash -= debit
-                traded += value
-                item.update(
-                    price=int(tape.open[t, j]) / 100,
-                    value=value / 100,
-                    cash_flow=-debit / 100,
-                    **_yuan(charges),
-                )
-                lots.append(Position(t - 1, j, plan.h, shares, debit))
+                tickets.append(Ticket(j, slot + 1, budget, plan.h))
+        for order in tickets:
+            j, budget = order.j, order.budget
+            s = tape.symbols[j]
+            reason = REASONS[buy[t, j]]
+            shares = (
+                size_order(s, budget / 100, int(high[t, j]) / 100, costs) if reason == "filled" else 0
+            )
+            if reason == "filled" and shares == 0:
+                reason = "lot_size"
+            item = dict(
+                side="buy",
+                symbol=s,
+                code=exchange_code(s, day),
+                date=day,
+                signal=tape.dates[t - 1],
+                reason=reason,
+                shares=shares,
+                budget=budget / 100,
+                h=order.h,
+                rank=order.rank,
+            )
+            if order.sleeve:
+                item["sleeve"] = order.sleeve
+            events.append(item)
+            if not shares:
+                continue
+            value = int(tape.open[t, j]) * shares
+            charges = charge_fen(value, False, costs, False)
+            debit = value + sum(charges.values())
+            if debit > budget or debit > cash:
+                raise ArithmeticError("买单超过可用资金")
+            cash -= debit
+            traded += value
+            item.update(
+                price=int(tape.open[t, j]) / 100,
+                value=value / 100,
+                cash_flow=-debit / 100,
+                **_yuan(charges),
+            )
+            lots.append(Position(t - 1, j, order.h, shares, debit, sleeve=order.sleeve))
         keep = []
         for lot in lots:
             i, j = lot.i, lot.j
@@ -338,6 +364,11 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
                 reason=reason,
                 h=lot.h,
             )
+            details = {}
+            if lot.sleeve:
+                rule = "delisted" if dead else reductions.get((i, j), "expiry")
+                details = dict(sleeve=lot.sleeve, exit_rule=rule)
+                item.update(details)
             if reduce:
                 item["reduce_signal"] = tape.dates[t - 1]
             events.append(item)
@@ -353,6 +384,7 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
             item.update(price=price, value=value / 100, cash_flow=credit / 100, **_yuan(charges))
             trades.append(
                 {
+                    **details,
                     "symbol": s,
                     "signal": tape.dates[i],
                     **({"reduce_signal": tape.dates[t - 1]} if reduce else {}),
@@ -396,6 +428,11 @@ def simulate(tape, plans, *, first=0, last=None, costs=Fees(), capital=1_000_000
                 turnover=traded / previous / 2,
             )
         )
+        if allocator is not None:
+            amounts = Counter()
+            for lot in lots:
+                amounts[lot.sleeve] += _mark(lot, tape, t)
+            daily[-1].update({key: amounts[key] / nav for key in ("core", "trend", "short")})
     stats = metrics(daily, trades, events, capital, len(lots))
     reasons = Counter(e["reason"] for e in events if e["side"] == "buy")
     stats.update(

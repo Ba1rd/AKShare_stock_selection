@@ -1,0 +1,517 @@
+{
+  "panel": "c6a51b0e85e3ce05395df96f65eea37ae05755cde0e85d178eb5a6643c6804ff",
+  "rotation": [
+    {
+      "shift": 0,
+      "model": "fixed",
+      "net_return": 0.48326979000000003,
+      "max_drawdown": 0.09219603946293753,
+      "win": false
+    },
+    {
+      "shift": 0,
+      "model": "full",
+      "net_return": 0.5270637199999999,
+      "max_drawdown": 0.08912298463505453,
+      "win": true
+    },
+    {
+      "shift": 0,
+      "model": "full_etf5",
+      "net_return": 0.5144431,
+      "max_drawdown": 0.0783984253770762,
+      "win": true
+    },
+    {
+      "shift": 0,
+      "model": "weak",
+      "net_return": 0.55231556,
+      "max_drawdown": 0.08737673427609649,
+      "win": true
+    },
+    {
+      "shift": 0,
+      "model": "constant",
+      "net_return": 0.55466598,
+      "max_drawdown": 0.08892681627087384,
+      "win": true
+    },
+    {
+      "shift": 1,
+      "model": "fixed",
+      "net_return": 0.45934319999999995,
+      "max_drawdown": 0.09486547791298527,
+      "win": false
+    },
+    {
+      "shift": 1,
+      "model": "full",
+      "net_return": 0.5287371299999999,
+      "max_drawdown": 0.08667964316938237,
+      "win": true
+    },
+    {
+      "shift": 1,
+      "model": "full_etf5",
+      "net_return": 0.49950108000000015,
+      "max_drawdown": 0.0865072650107862,
+      "win": true
+    },
+    {
+      "shift": 1,
+      "model": "weak",
+      "net_return": 0.44021659000000013,
+      "max_drawdown": 0.0953971962064255,
+      "win": false
+    },
+    {
+      "shift": 1,
+      "model": "constant",
+      "net_return": 0.43841924,
+      "max_drawdown": 0.09360842415484982,
+      "win": false
+    },
+    {
+      "shift": 2,
+      "model": "fixed",
+      "net_return": 0.43512733000000003,
+      "max_drawdown": 0.09501580210715854,
+      "win": false
+    },
+    {
+      "shift": 2,
+      "model": "full",
+      "net_return": 0.43764599000000004,
+      "max_drawdown": 0.10384955861558409,
+      "win": false
+    },
+    {
+      "shift": 2,
+      "model": "full_etf5",
+      "net_return": 0.41689778,
+      "max_drawdown": 0.09937965587982489,
+      "win": false
+    },
+    {
+      "shift": 2,
+      "model": "weak",
+      "net_return": 0.45011914,
+      "max_drawdown": 0.0951758393968477,
+      "win": false
+    },
+    {
+      "shift": 2,
+      "model": "constant",
+      "net_return": 0.43828432000000017,
+      "max_drawdown": 0.1037173174493522,
+      "win": false
+    },
+    {
+      "shift": 3,
+      "model": "fixed",
+      "net_return": 0.4277399799999999,
+      "max_drawdown": 0.12051603205228612,
+      "win": false
+    },
+    {
+      "shift": 3,
+      "model": "full",
+      "net_return": 0.42464788,
+      "max_drawdown": 0.11150008039059645,
+      "win": false
+    },
+    {
+      "shift": 3,
+      "model": "full_etf5",
+      "net_return": 0.4207833999999999,
+      "max_drawdown": 0.108468543050942,
+      "win": false
+    },
+    {
+      "shift": 3,
+      "model": "weak",
+      "net_return": 0.42062595,
+      "max_drawdown": 0.119211799517973,
+      "win": false
+    },
+    {
+      "shift": 3,
+      "model": "constant",
+      "net_return": 0.41620155000000003,
+      "max_drawdown": 0.12027351846978385,
+      "win": false
+    }
+  ],
+  "policies": {
+    "weak": {
+      "label": "相对弱势退出",
+      "round": 1,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "decay": {
+      "label": "弱行业退出",
+      "round": 1,
+      "exit": "decay",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "review": {
+      "label": "强股续持至多60日",
+      "round": 1,
+      "exit": "review",
+      "horizon": 60,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "spread": {
+      "label": "弱势退出与单股上限10%",
+      "round": 2,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.1,
+      "style": "",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "refill": {
+      "label": "弱势退出与候补递补",
+      "round": 2,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "",
+      "etf": 0,
+      "refill": true,
+      "pullback": false,
+      "omit": ""
+    },
+    "reroute": {
+      "label": "分散递补与单股上限10%",
+      "round": 2,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.1,
+      "style": "",
+      "etf": 0,
+      "refill": true,
+      "pullback": false,
+      "omit": ""
+    },
+    "invest": {
+      "label": "弱势退出与目标80%",
+      "round": 2,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.8,
+      "cap": 0.15,
+      "style": "",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "balanced": {
+      "label": "风格轮动与双卫星",
+      "round": 3,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "balanced",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "light": {
+      "label": "风格轮动与轻卫星",
+      "round": 3,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "light",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "active": {
+      "label": "风格轮动与重卫星",
+      "round": 3,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "active",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "etf10": {
+      "label": "弱势退出与10% ETF",
+      "round": 4,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "",
+      "etf": 10,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "etf20": {
+      "label": "弱势退出与20% ETF",
+      "round": 4,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "",
+      "etf": 20,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "dual_etf": {
+      "label": "轻卫星与10% ETF",
+      "round": 4,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "light",
+      "etf": 10,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "dip": {
+      "label": "轻卫星与短线回调",
+      "round": 5,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "light",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    },
+    "anchor_chase": {
+      "label": "稳定核心与短线追涨",
+      "round": 5,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.7,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": false,
+      "omit": ""
+    },
+    "anchor": {
+      "label": "稳定核心与短线回调",
+      "round": 5,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.7,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    },
+    "anchor_etf": {
+      "label": "稳定核心加10% ETF",
+      "round": 5,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.7,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 10,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    },
+    "no_exit": {
+      "label": "稳定核心不提前剔弱",
+      "round": 6,
+      "exit": "",
+      "horizon": 20,
+      "exposure": 0.7,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    },
+    "no_short": {
+      "label": "暂不投短线",
+      "round": 6,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.7,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": "short"
+    },
+    "no_trend": {
+      "label": "暂不投趋势",
+      "round": 6,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.7,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": "trend"
+    },
+    "full": {
+      "label": "75%核心与双卫星",
+      "round": 6,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    },
+    "full_etf": {
+      "label": "75%核心加10% ETF",
+      "round": 6,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 10,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    },
+    "full_no_exit": {
+      "label": "75%核心不剔弱",
+      "round": 7,
+      "exit": "",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    },
+    "full_no_short": {
+      "label": "75%核心不投短线",
+      "round": 7,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": "short"
+    },
+    "full_no_trend": {
+      "label": "75%核心不投趋势",
+      "round": 7,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": "trend"
+    },
+    "constant": {
+      "label": "固定卫星预算",
+      "round": 7,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "constant",
+      "etf": 0,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    },
+    "full_etf5": {
+      "label": "75%核心加5% ETF",
+      "round": 7,
+      "exit": "weak",
+      "horizon": 20,
+      "exposure": 0.75,
+      "cap": 0.15,
+      "style": "anchor",
+      "etf": 5,
+      "refill": false,
+      "pullback": true,
+      "omit": ""
+    }
+  },
+  "hashes": {
+    "daily.csv": "03e3b5a9fad1c972095f3b7a2020bd1976e21d57f37769fece9b6525ad2c7f79",
+    "trades.csv": "b1763dfa305b796338fe64894baeb867a83c65b28c00653fd5bca2c71e17905a",
+    "events.csv": "5c9bc96b52b6951dd2a7b097ed41471886ba45ed6e789d1254f52f7d517861f4",
+    "signals.csv": "8452d34f48f13b23540b99bace28d991fcdc29187dd71d5c2b2a72b96c1d57f4"
+  },
+  "industry": "3affaa2fd03e1ef13e863d676c2f1e0a08043bb74f4ce3f0bad1c2b1e34ead3a",
+  "fund": "a8789a68805206a7e6d4e2acb981cb3f32ef696df2de201857303ff0f340dd77",
+  "dashboard": "8c4924da9af32cfea61e7e3e8cfbd92320d9a3a2a9c5b80251fd5dd46bf17edf",
+  "paired": {
+    "difference": 0.04379392999999987,
+    "days": 724,
+    "block": 20,
+    "draws": 2000,
+    "ci": [
+      -0.0750050129231027,
+      0.2444401772462263
+    ]
+  }
+}
